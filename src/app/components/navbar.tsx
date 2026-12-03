@@ -12,7 +12,11 @@ export default function Navbar() {
 
     const navLinks = [
         {href: "/", label: "Home"},
-        {href: "/users", label: "Users", roles: ["ROLE_USER"]}
+        {href: "/users", label: "Users", roles: ["ROLE_USER"]},
+        {href: "/events", label: "Events"},
+        {href: "/events/new", label: "New event", roles: ["ROLE_USER"]},
+        {href: "/profile", label: "Profile", roles: ["ROLE_USER"]},
+        {href: "/admin", label: "Admin", roles: ["ROLE_ADMIN"]}
     ];
 
     return (

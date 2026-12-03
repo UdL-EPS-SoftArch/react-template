@@ -79,3 +79,51 @@ export async function postHal(path: string, body: object, authProvider: { getAut
     }
     return halfred.parse(await res.json());
 }
+
+/** Partial update: only the properties present in `body` change. */
+export async function patchHal(path: string, body: object, authProvider: { getAuth: () => Promise<string | null> }) {
+    const res = await send("PATCH", path, authProvider, "application/json", JSON.stringify(body));
+    return halfred.parse(await res.json());
+}
+
+/** Deletes a resource, or one association link, e.g. `/events/1/participants/{username}` to leave an event. */
+export async function deleteHal(path: string, authProvider: { getAuth: () => Promise<string | null> }): Promise<void> {
+    await send("DELETE", path, authProvider);
+}
+
+/**
+ * Manages association links with a `text/uri-list` body.
+ * POST adds to a collection (e.g. joining: `/events/1/participants` with the user URI); PUT replaces the association.
+ */
+export async function sendUriList(
+    path: string,
+    uris: string[],
+    authProvider: { getAuth: () => Promise<string | null> },
+    method: "POST" | "PUT" = "POST",
+): Promise<void> {
+    await send(method, path, authProvider, "text/uri-list", uris.join("\n"));
+}
+
+async function send(
+    method: "PATCH" | "DELETE" | "POST" | "PUT",
+    path: string,
+    authProvider: { getAuth: () => Promise<string | null> },
+    contentType?: string,
+    body?: string,
+): Promise<Response> {
+    const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+    const authorization = await authProvider.getAuth();
+    const res = await fetch(url, {
+        method,
+        headers: {
+            ...(contentType ? { "Content-Type": contentType } : {}),
+            "Accept": "application/hal+json",
+            ...(authorization ? { Authorization: authorization } : {}), },
+        body,
+        cache: "no-store",
+    });
+    if (!res.ok) {
+        throw new HalError(`HTTP ${res.status} on ${method} ${url}`, res.status, url, await readErrorDetail(res));
+    }
+    return res;
+}
