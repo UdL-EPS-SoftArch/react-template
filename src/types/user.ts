@@ -9,6 +9,10 @@ export interface UserEntity {
     username: string;
     email?: string;
     password?: string;
+    /** Required by the API when registering (max 40 characters). */
+    fullName?: string;
+    readonly admin?: boolean;
+    readonly suspended?: boolean;
     authorities?: AuthorityEntity[];
 }
 
