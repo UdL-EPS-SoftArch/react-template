@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local assistant instructions
 CLAUDE.md
+#playwright
+/playwright-report
+
+#vscode
+/.vscode
