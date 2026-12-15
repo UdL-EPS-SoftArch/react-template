@@ -33,18 +33,45 @@ jobs:
         run: npm run lint
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-      - name: Start Spring backend (spring-template image)
+      - name: Checkout vibecheck-api
+        uses: actions/checkout@v5
+        with:
+          repository: UdL-EPS-SoftArch/vibecheck-api
+          ref: main
+          path: vibecheck-api
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: vibecheck-api/pom.xml
+      - name: Package vibecheck-api
+        working-directory: vibecheck-api
         run: |
-          docker run -d --name backend -p 8080:8080 udlepssoftarch/spring-template:latest
-          for i in $(seq 1 60); do
+          if [ -f ./mvnw ]; then
+            chmod +x ./mvnw
+            MVN=./mvnw
+          else
+            MVN=mvn
+          fi
+          $MVN -B -DskipTests package
+      - name: Start vibecheck-api on port 8080
+        run: |
+          JAR=$(ls vibecheck-api/target/*.jar | grep -v '\.original$' | head -n 1)
+          nohup java -jar "$JAR" --server.port=8080 > "$RUNNER_TEMP/vibecheck-api.log" 2>&1 &
+          for i in $(seq 1 90); do
             if curl -s -o /dev/null http://127.0.0.1:8080; then
-              echo "Backend is up"
+              echo "vibecheck-api is up"
               exit 0
             fi
             sleep 2
           done
-          docker logs backend
+          echo "vibecheck-api did not respond within 180 seconds"
           exit 1
+      - name: Print vibecheck-api log on failure
+        if: failure()
+        run: cat "$RUNNER_TEMP/vibecheck-api.log" 2>/dev/null || echo "No API log was produced"
       - name: Build Next.js application
         run: npm run build
       - name: Start Next.js server
