@@ -1,7 +1,8 @@
-import { getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
+import { deleteHal, getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
 import type { AuthProvider } from "@/lib/authProvider";
 import type { Event, EventPayload } from "@/types/event";
 import type { Subcategory } from "@/types/subcategory";
+import type { User } from "@/types/user";
 import type { EventFormValues } from "@/types/eventForm";
 import { localInputToIso } from "@/lib/dateUtils";
 
@@ -81,5 +82,15 @@ export class EventActionService {
     async updateEvent(id: string, patch: Partial<EventPayload>): Promise<Event> {
         const resource = await patchHal(`/events/${encodeURIComponent(id)}`, patch, this.authProvider);
         return mergeHal<Event>(resource);
+    }
+
+    /** Username of the event creator (the API requires login for this link). */
+    async getCreatorUsername(event: Event): Promise<string> {
+        const resource = await getHal(event.link("creator").href, this.authProvider);
+        return mergeHal<User>(resource).username;
+    }
+
+    async deleteEvent(eventUri: string): Promise<void> {
+        await deleteHal(eventUri, this.authProvider);
     }
 }
