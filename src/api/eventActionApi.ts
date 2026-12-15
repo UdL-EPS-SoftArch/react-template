@@ -3,6 +3,7 @@ import type { AuthProvider } from "@/lib/authProvider";
 import type { Event, EventPayload } from "@/types/event";
 import type { Subcategory } from "@/types/subcategory";
 import type { User } from "@/types/user";
+import type { Comment, CommentPayload } from "@/types/comment";
 import type { EventFormValues } from "@/types/eventForm";
 import { localInputToIso } from "@/lib/dateUtils";
 
@@ -107,5 +108,11 @@ export class EventActionService {
 
     async leaveEvent(eventUri: string, username: string): Promise<void> {
         await deleteHal(`${eventUri}/participants/${encodeURIComponent(username)}`, this.authProvider);
+    }
+
+    /** The author is set by the server from the logged-in user. */
+    async createComment(payload: CommentPayload): Promise<Comment> {
+        const resource = await postHal("/comments", payload, this.authProvider);
+        return mergeHal<Comment>(resource);
     }
 }
