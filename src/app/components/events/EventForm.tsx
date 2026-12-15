@@ -26,7 +26,9 @@ const selectClass =
     "h-10 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none " +
     "focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-function validateFutureDate(value: string): string | true {
+function validateFutureDate(value: string, unchangedValue?: string): string | true {
+    // The API only requires a future date when the date is changed.
+    if (unchangedValue !== undefined && value === unchangedValue) return true;
     try {
         return new Date(localInputToIso(value)).getTime() > Date.now() || "The date must be in the future";
     } catch {
@@ -40,9 +42,11 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function errorMessageFor(error: unknown): string {
-    if (isHalError(error, 401) || isHalError(error, 403)) return "You must be logged in to do this.";
+    if (isHalError(error, 401)) return "You must be logged in to do this.";
+    if (isHalError(error, 403)) return "You are not allowed to do this. Only the creator or an admin can change an event.";
+    if (isHalError(error, 404)) return "This event no longer exists.";
+    if (isHalError(error, 409) || isHalError(error, 412)) return "The event was changed by someone else. Reload and try again.";
     if (isHalError(error, 400)) return error.detail ?? "Some fields are not valid.";
-    if (isHalError(error, 409)) return "The event was changed by someone else. Reload and try again.";
     return "Something went wrong. Please try again.";
 }
 
@@ -102,7 +106,7 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
                 <Input id="dateTime" type="datetime-local" aria-describedby="dateTime-error"
                        {...register("dateTime", {
                            required: "Date and time is required",
-                           validate: validateFutureDate,
+                           validate: v => validateFutureDate(v, defaultValues?.dateTime),
                        })} />
                 <FieldError id="dateTime-error" message={errors.dateTime?.message} />
             </div>

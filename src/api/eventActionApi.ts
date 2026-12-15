@@ -1,4 +1,4 @@
-import { getHal, mergeHal, mergeHalArray, postHal } from "./halClient";
+import { getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
 import type { AuthProvider } from "@/lib/authProvider";
 import type { Event, EventPayload } from "@/types/event";
 import type { Subcategory } from "@/types/subcategory";
@@ -18,6 +18,41 @@ export function toEventPayload(values: EventFormValues): EventPayload {
     };
 }
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Converts an API instant to a `datetime-local` value in the browser's time zone. */
+export function isoToLocalInput(iso: string): string {
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Form values for an existing event, so the edit form can be pre-filled. */
+export function toFormValues(event: Event, subcategoryUri: string): EventFormValues {
+    return {
+        title: event.title,
+        description: event.description,
+        address: event.address,
+        dateTime: isoToLocalInput(event.dateTime),
+        maxParticipants: String(event.maxParticipants),
+        estimatedCost: String(event.estimatedCost),
+        subcategory: subcategoryUri,
+    };
+}
+
+/** Only the fields that differ from `original`, for a partial PATCH. */
+export function toEventPatch(values: EventFormValues, original: EventFormValues): Partial<EventPayload> {
+    const next = toEventPayload(values);
+    const patch: Partial<EventPayload> = {};
+    if (values.title !== original.title) patch.title = next.title;
+    if (values.description !== original.description) patch.description = next.description;
+    if (values.address !== original.address) patch.address = next.address;
+    if (values.dateTime !== original.dateTime) patch.dateTime = next.dateTime;
+    if (values.maxParticipants !== original.maxParticipants) patch.maxParticipants = next.maxParticipants;
+    if (values.estimatedCost !== original.estimatedCost) patch.estimatedCost = next.estimatedCost;
+    if (values.subcategory !== original.subcategory) patch.subcategory = next.subcategory;
+    return patch;
+}
+
 export class EventActionService {
     constructor(private authProvider: AuthProvider) {
     }
@@ -29,6 +64,22 @@ export class EventActionService {
 
     async createEvent(payload: EventPayload): Promise<Event> {
         const resource = await postHal("/events", payload, this.authProvider);
+        return mergeHal<Event>(resource);
+    }
+
+    async getEventById(id: string): Promise<Event> {
+        const resource = await getHal(`/events/${encodeURIComponent(id)}`, this.authProvider);
+        return mergeHal<Event>(resource);
+    }
+
+    /** URI of the event's subcategory, e.g. "/subcategories/1". */
+    async getEventSubcategoryUri(event: Event): Promise<string> {
+        const resource = await getHal(event.link("subcategory").href, this.authProvider);
+        return mergeHal<Subcategory>(resource).uri ?? "";
+    }
+
+    async updateEvent(id: string, patch: Partial<EventPayload>): Promise<Event> {
+        const resource = await patchHal(`/events/${encodeURIComponent(id)}`, patch, this.authProvider);
         return mergeHal<Event>(resource);
     }
 }
