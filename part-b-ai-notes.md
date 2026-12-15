@@ -1,4 +1,5 @@
 # Part B – AI notes
 
-- CI backend: the e2e job now builds and runs `UdL-EPS-SoftArch/vibecheck-api` (JDK 21, Maven) on port 8080 instead of the `spring-template` Docker image. Local e2e against it still fails on the records feature because the API exposes no `records` resource (no Record entity), so the web app's `/records` calls return 404.
-- Records demo removed (PR #6): deleted the records pages, RecordService, the Record type, the navbar link and the record e2e features/steps; the profile page no longer shows the record form or list.
+- CI backend: the e2e job builds and runs `UdL-EPS-SoftArch/vibecheck-api` (JDK 21, Maven) on port 8080 instead of the `spring-template` Docker image. The Records demo was removed (PR #6), so the e2e suite no longer depends on a `/records` endpoint.
+- Registration (B2): `fullName` is required (max 40), password min 8. The form shows API errors next to the field: 409 (username or email taken) under Username, 400 validation errors on the matching field. Success redirects to `/login`. The API returns 409 without saying which value is taken, so the message names both.
+- Login and logout (B3): 401 shows "Wrong username or password.", 403 shows "This account is suspended." The `MYAPP_AUTH` cookie is `Secure`; e2e checks it is set as Secure on `http://localhost`. Logout clears it (same `path: "/"`). The 403 path is not covered by e2e: no admin account exists in the local API to suspend a user.

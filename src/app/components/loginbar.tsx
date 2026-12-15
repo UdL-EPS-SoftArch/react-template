@@ -15,7 +15,7 @@ export default function Loginbar() {
     const router = useRouter();
 
     function logout() {
-        deleteCookie("MYAPP_AUTH");
+        deleteCookie("MYAPP_AUTH", { path: "/" });
         setUser(null);
         router.push("/");
     }
@@ -53,7 +53,7 @@ export default function Loginbar() {
                 </div>
                 <button
                     onClick={logout}
-                    className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                    className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
                 >
                     Logout
                 </button>
@@ -64,9 +64,9 @@ export default function Loginbar() {
     return (
         <div className="flex items-center gap-2">
             <Link href="/login"
-                  className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Login </Link>
+                  className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Login </Link>
             <Link href="/users/register"
-                  className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Register </Link>
+                  className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Register </Link>
         </div>
     )
 

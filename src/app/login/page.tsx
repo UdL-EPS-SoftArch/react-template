@@ -10,12 +10,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { UsersService } from "@/api/userApi";
+import { isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
 
 type FormValues = {
     username: string;
     password: string;
 };
+
+function loginErrorMessage(err: unknown): string {
+    if (isHalError(err, 401)) return "Wrong username or password.";
+    if (isHalError(err, 403)) return "This account is suspended. Contact an administrator.";
+    return "Login failed. Check your connection and try again.";
+}
 
 export default function LoginPage() {
     const router = useRouter();
@@ -24,8 +31,8 @@ export default function LoginPage() {
     const [ errorMessage, setErrorMessage ] = useState<string | null>(null);
 
     async function login(username: string, password: string) {
-        setErrorMessage(null);
         const authorization = `Basic ${btoa(`${username}:${password}`)}`;
+        // Secure is accepted on http://localhost by current browsers, so it can stay on in development.
         setCookie("MYAPP_AUTH", authorization, {
             path: "/",
             secure: true,
@@ -33,17 +40,21 @@ export default function LoginPage() {
             httpOnly: false,
         });
         const service = new UsersService(clientAuthProvider());
+        // getCurrentUser() returns null when there is no session cookie; treat that as a failed login.
         const user = await service.getCurrentUser();
+        if (!user) throw new Error("No session after login");
         setUser(user);
     }
 
-    const onSubmit: SubmitHandler<FormValues> = (data) => {
-        login(data.username, data.password).then(() => {
+    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+        setErrorMessage(null);
+        try {
+            await login(data.username, data.password);
             router.push(`/users/${data.username}`);
-        }).catch(() => {
-            deleteCookie("MYAPP_AUTH");
-            setErrorMessage("Login failed");
-        });
+        } catch (err) {
+            deleteCookie("MYAPP_AUTH", { path: "/" });
+            setErrorMessage(loginErrorMessage(err));
+        }
     };
 
     return (
@@ -52,21 +63,25 @@ export default function LoginPage() {
                 <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
                     <Card className="w-full max-w-md">
                         <CardHeader>
-                            <CardTitle>login</CardTitle>
+                            <CardTitle>Log in</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-                                {errorMessage && ( // Display error message if present
-                                    <p className="text-sm text-red-600 mt-1">{errorMessage}</p>
+                            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+                                {errorMessage && (
+                                    <p role="alert" className="text-sm text-red-600">{errorMessage}</p>
                                 )}
+
                                 <div>
-                                    <Label htmlFor="username">Username</Label> {/* Changed htmlFor to username */}
+                                    <Label htmlFor="username">Username</Label>
                                     <Input
                                         id="username"
-                                        {...register("username", { required: "Username is required" })}
+                                        autoComplete="username"
+                                        className="h-11"
+                                        aria-invalid={errors.username ? true : undefined}
+                                        {...register("username", { required: "Username is required." })}
                                     />
                                     {errors.username && (
-                                        <p className="text-sm text-red-600 mt-1">{errors.username.message}</p>
+                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.username.message}</p>
                                     )}
                                 </div>
 
@@ -75,17 +90,18 @@ export default function LoginPage() {
                                     <Input
                                         id="password"
                                         type="password"
-                                        {...register("password", {
-                                            required: "Password is required"
-                                        })}
+                                        autoComplete="current-password"
+                                        className="h-11"
+                                        aria-invalid={errors.password ? true : undefined}
+                                        {...register("password", { required: "Password is required." })}
                                     />
                                     {errors.password && (
-                                        <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.password.message}</p>
                                     )}
                                 </div>
 
-                                <Button type="submit" className="mt-2" disabled={isSubmitting}>
-                                    {isSubmitting ? "logging in..." : "login"}
+                                <Button type="submit" className="mt-2 h-11 w-full" disabled={isSubmitting}>
+                                    {isSubmitting ? "Logging in..." : "Log in"}
                                 </Button>
                             </form>
                         </CardContent>
