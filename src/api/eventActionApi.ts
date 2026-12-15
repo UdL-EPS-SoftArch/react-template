@@ -1,4 +1,4 @@
-import { deleteHal, getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
+import { deleteHal, getHal, mergeHal, mergeHalArray, patchHal, postHal, sendUriList } from "./halClient";
 import type { AuthProvider } from "@/lib/authProvider";
 import type { Event, EventPayload } from "@/types/event";
 import type { Subcategory } from "@/types/subcategory";
@@ -92,5 +92,20 @@ export class EventActionService {
 
     async deleteEvent(eventUri: string): Promise<void> {
         await deleteHal(eventUri, this.authProvider);
+    }
+
+    /** Participants of the event (the API requires login). */
+    async getParticipants(eventUri: string): Promise<User[]> {
+        const resource = await getHal(`${eventUri}/participants`, this.authProvider);
+        return mergeHalArray<User>(resource.embeddedArray("users") || []);
+    }
+
+    /** Idempotent: joining twice keeps one registration. Rejects with 409 when the event is full. */
+    async joinEvent(eventUri: string, userUri: string): Promise<void> {
+        await sendUriList(`${eventUri}/participants`, [userUri], this.authProvider);
+    }
+
+    async leaveEvent(eventUri: string, username: string): Promise<void> {
+        await deleteHal(`${eventUri}/participants/${encodeURIComponent(username)}`, this.authProvider);
     }
 }
