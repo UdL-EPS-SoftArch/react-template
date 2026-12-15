@@ -74,6 +74,14 @@ export class EventActionService {
         return mergeHal<Event>(resource);
     }
 
+    async getCommentsForEvent(eventUri: string): Promise<Comment[]> {
+        const resource = await getHal(
+            `/comments/search/findByEvent?event=${encodeURIComponent(eventUri)}`,
+            this.authProvider,
+        );
+        return mergeHalArray<Comment>(resource.embeddedArray("comments") || []);
+    }
+
     /** URI of the event's subcategory, e.g. "/subcategories/1". */
     async getEventSubcategoryUri(event: Event): Promise<string> {
         const resource = await getHal(event.link("subcategory").href, this.authProvider);

@@ -1,23 +1,9 @@
 import { After, Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
+import { api, findEvents } from '../support/api.ts';
 
 const WEB = 'http://localhost:3000';
-const API = 'http://127.0.0.1:8080';
-const AUTH = `Basic ${Buffer.from('demo:password').toString('base64')}`;
 const FUTURE_DATE = '2030-12-31T18:00';
-
-async function api(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API}${path}`, {
-    ...init,
-    headers: { Authorization: AUTH, Accept: 'application/hal+json', 'Content-Type': 'application/json', ...init.headers },
-  });
-}
-
-async function findEvents(title: string): Promise<{ uri: string; title: string }[]> {
-  const res = await api(`/events/search/findByTitleContainingIgnoreCase?keyword=${encodeURIComponent(title)}`);
-  const body = await res.json();
-  return (body._embedded?.events ?? []).filter((e: { title: string }) => e.title === title);
-}
 
 const titlesToClean = new Set<string>();
 
