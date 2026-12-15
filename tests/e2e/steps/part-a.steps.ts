@@ -1,6 +1,10 @@
 import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 
+When(/^I click the link "([^"]*)"$/, async function (linkText: string) {
+  await this.page.getByRole('link', { name: linkText, exact: true }).click();
+});
+
 Then('I should see the events page', async function () {
   await expect(this.page).toHaveURL(/\/events(?:\?.*)?$/);
   await expect(this.page.getByRole('heading', { name: 'Explore events', exact: true })).toBeVisible();
