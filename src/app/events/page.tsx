@@ -22,7 +22,7 @@ export default function EventsPage({ searchParams }: EventsPageProps) {
                 <header className="space-y-2">
                     <h1 className="text-3xl font-semibold text-zinc-950 dark:text-zinc-50">Explore events</h1>
                     <p className="text-zinc-600 dark:text-zinc-400">
-                        Discover activities and meet other students in Barcelona.
+                        Discover activities around Lleida and plan trips to other destinations with fellow students.
                     </p>
                 </header>
                 <Suspense

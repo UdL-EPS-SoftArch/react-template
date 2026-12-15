@@ -1,6 +1,6 @@
 @part-a
 Feature: Explore public events
-  In order to find activities in Barcelona
+  In order to find activities in Lleida and nearby destinations
   As a visitor
   I want to browse, search, filter, and view public events
 
@@ -16,7 +16,7 @@ Feature: Explore public events
     And I should see the event "Part A Sample: Erasmus Study Meetup" in results
     When I click on the event link "Part A Sample: Erasmus Study Meetup"
     Then I should see the event detail page for "Part A Sample: Erasmus Study Meetup"
-    And I should see the event address "Universitat de Barcelona, Gran Via de les Corts Catalanes 585, Barcelona"
+    And I should see the event address "Universitat de Lleida, Plaça de Víctor Siurana 1, Lleida"
 
   Scenario: Search events by title keyword
     Given I open the main page
@@ -29,7 +29,7 @@ Feature: Explore public events
     Given I open the main page
     When I click the link "Events"
     And I filter events by category "Trip"
-    Then I should see the event "Part A Sample: Weekend Getaway Planning" in results
+    Then I should see the event "Part A Sample: Weekend Trip to Tarragona" in results
     And I should not see the event "Part A Sample: Erasmus Running Group" in results
 
   Scenario: Combine a keyword and category filter

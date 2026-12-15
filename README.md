@@ -9,7 +9,7 @@ Next.js (App Router) frontend for VibeCheck, an event discovery app for internat
 
 ## Vision
 
-**For** Erasmus and international students in Barcelona
+**For** Erasmus and international students in Lleida
 **who** want to discover activities and meet people
 **VibeCheck** is an event discovery app
 **that** helps students explore public events and view event details
@@ -38,9 +38,9 @@ The backend uses an in-memory database. Recreate the sample events after each ba
 $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("demo:password"))
 $headers = @{ Authorization = "Basic $auth"; Accept = "application/hal+json" }
 $events = @(
-  @{ title = "Part A Sample: Erasmus Study Meetup"; description = "Sample event for exploring VibeCheck during Part A setup."; address = "Universitat de Barcelona, Gran Via de les Corts Catalanes 585, Barcelona"; dateTime = "2030-11-10T16:00:00Z"; maxParticipants = 20; estimatedCost = 0; subcategory = "/subcategories/1" },
-  @{ title = "Part A Sample: Erasmus Running Group"; description = "A casual running meetup for international students in Barcelona."; address = "Parc de la Ciutadella, Passeig de Picasso, Barcelona"; dateTime = "2030-11-11T09:00:00Z"; maxParticipants = 16; estimatedCost = 0; subcategory = "/subcategories/5" },
-  @{ title = "Part A Sample: Weekend Getaway Planning"; description = "Meet other Erasmus students and plan a weekend trip together."; address = "Placa de Catalunya, Barcelona"; dateTime = "2030-11-12T18:00:00Z"; maxParticipants = 12; estimatedCost = 0; subcategory = "/subcategories/10" }
+  @{ title = "Part A Sample: Erasmus Study Meetup"; description = "A study and language exchange meetup for international students at the University of Lleida."; address = "Universitat de Lleida, Plaça de Víctor Siurana 1, Lleida"; dateTime = "2027-01-16T16:00:00Z"; maxParticipants = 20; estimatedCost = 0; subcategory = "/subcategories/1" },
+  @{ title = "Part A Sample: Erasmus Running Group"; description = "A casual weekend running meetup for international students at Parc de la Mitjana, Lleida."; address = "Parc de la Mitjana, Lleida"; dateTime = "2027-01-23T09:00:00Z"; maxParticipants = 16; estimatedCost = 0; subcategory = "/subcategories/5" },
+  @{ title = "Part A Sample: Weekend Trip to Tarragona"; description = "Join other Erasmus students for a weekend visit to Tarragona; travel from Lleida together."; address = "Plaça de la Font, Tarragona"; dateTime = "2027-02-13T08:00:00Z"; maxParticipants = 12; estimatedCost = 0; subcategory = "/subcategories/10" }
 )
 foreach ($event in $events) {
   $body = ConvertTo-Json -InputObject $event -Compress
