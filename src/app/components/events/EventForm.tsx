@@ -152,7 +152,7 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
                 <FieldError id="subcategory-error" message={errors.subcategory?.message} />
             </div>
 
-            <Button type="submit" className="mt-2 min-h-11" disabled={isSubmitting}>
+            <Button type="submit" className="mt-2 min-h-11" disabled={isSubmitting || subcategories.length === 0}>
                 {isSubmitting ? submittingLabel : submitLabel}
             </Button>
         </form>
