@@ -16,8 +16,7 @@ export default function Navbar() {
         {href: "/events", label: "Events"},
         {href: "/events/new", label: "New event", roles: ["ROLE_USER"]},
         {href: "/profile", label: "Profile", roles: ["ROLE_USER"]},
-        {href: "/admin", label: "Admin", roles: ["ROLE_ADMIN"]},
-        {href: "/records", label: "Records"}
+        {href: "/admin", label: "Admin", roles: ["ROLE_ADMIN"]}
     ];
 
     return (
