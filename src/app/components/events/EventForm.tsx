@@ -51,7 +51,7 @@ export function errorMessageFor(error: unknown): string {
 }
 
 export default function EventForm({ defaultValues, submitLabel, submittingLabel, onSubmit }: Props) {
-    const { register, handleSubmit, formState: { errors, isSubmitting } } =
+    const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } =
         useForm<EventFormValues>({ defaultValues });
     const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
     const [loadError, setLoadError] = useState(false);
@@ -62,6 +62,13 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
             .then(setSubcategories)
             .catch(() => setLoadError(true));
     }, []);
+
+    // The select cannot hold a value until its options exist, so re-apply the pre-filled one once they load.
+    useEffect(() => {
+        if (subcategories.length > 0 && defaultValues?.subcategory) {
+            setValue("subcategory", defaultValues.subcategory);
+        }
+    }, [subcategories, defaultValues?.subcategory, setValue]);
 
     async function submit(values: EventFormValues) {
         setFormError(null);
