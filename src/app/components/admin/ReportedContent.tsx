@@ -70,10 +70,10 @@ function ReportItem({ report, onRemove }: ItemProps) {
     const name = target.kind === "event" ? target.title : target.content;
     return (
         <li aria-label={`Reported ${target.kind}: ${name}`}
-            className="grid gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            className="grid gap-2 wrap-anywhere rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
             <p className="text-xs font-medium uppercase text-zinc-500">Reported {target.kind}</p>
-            <p className="whitespace-pre-wrap break-words font-medium">{name}</p>
-            {target.kind === "event" && <p className="break-words text-sm">{target.description}</p>}
+            <p className="whitespace-pre-wrap font-medium">{name}</p>
+            {target.kind === "event" && <p className="text-sm">{target.description}</p>}
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 {target.kind === "event"
                     ? `Created by ${target.creator ?? "unknown"}`
