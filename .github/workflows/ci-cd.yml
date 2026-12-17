@@ -56,6 +56,8 @@ jobs:
             MVN=mvn
           fi
           $MVN -B -DskipTests package
+      - name: Generate a random admin password
+        run: echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - name: Start vibecheck-api on port 8080
         run: |
           JAR=$(ls vibecheck-api/target/*.jar | grep -v '\.original$' | head -n 1)
