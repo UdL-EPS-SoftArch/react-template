@@ -1,23 +1,9 @@
 import { After, Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
+import { api, findEvents } from '../support/api.ts';
 
 const WEB = 'http://localhost:3000';
-const API = 'http://127.0.0.1:8080';
-const AUTH = `Basic ${Buffer.from('demo:password').toString('base64')}`;
 const FUTURE_DATE = '2030-12-31T18:00';
-
-async function api(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API}${path}`, {
-    ...init,
-    headers: { Authorization: AUTH, Accept: 'application/hal+json', 'Content-Type': 'application/json', ...init.headers },
-  });
-}
-
-async function findEvents(title: string): Promise<{ uri: string; title: string }[]> {
-  const res = await api(`/events/search/findByTitleContainingIgnoreCase?keyword=${encodeURIComponent(title)}`);
-  const body = await res.json();
-  return (body._embedded?.events ?? []).filter((e: { title: string }) => e.title === title);
-}
 
 const titlesToClean = new Set<string>();
 
@@ -94,4 +80,71 @@ When(/^I change the event title to "([^"]*)" and save$/, async function (title: 
 
 Then(/^the event "([^"]*)" exists$/, async function (title: string) {
   expect(await findEvents(title)).toHaveLength(1);
+});
+
+// Delete, join/leave and comments, on the event detail page.
+
+Given(/^the event "([^"]*)" is full$/, async function (title: string) {
+  const [event] = await findEvents(title);
+  const patched = await api(event.uri, { method: 'PATCH', body: JSON.stringify({ maxParticipants: 1 }) });
+  expect(patched.ok).toBe(true);
+
+  // Somebody else takes the only place. A unique name keeps reruns independent.
+  const username = `e2efull${Date.now().toString(36)}`;
+  const password = 'password';
+  // Registration is anonymous, so it cannot go through api(), which logs in as demo.
+  const registered = await fetch('http://127.0.0.1:8080/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, fullName: 'E2E Test User', email: `${username}@example.com`, password }),
+  });
+  expect(registered.status).toBe(201);
+  const joined = await api(`${event.uri}/participants`, {
+    method: 'POST',
+    body: `/users/${username}`,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+      'Content-Type': 'text/uri-list',
+    },
+  });
+  expect(joined.status).toBe(204);
+});
+
+When(/^I open the page of the event "([^"]*)"$/, async function (title: string) {
+  const [event] = await findEvents(title);
+  await this.page.goto(`${WEB}${event.uri}`);
+  await expect(this.page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+});
+
+Then('I should be back on the event list', async function () {
+  await expect(this.page).toHaveURL(/\/events$/);
+});
+
+Then(/^the event "([^"]*)" no longer exists$/, async function (title: string) {
+  expect(await findEvents(title)).toHaveLength(0);
+});
+
+Then(/^I should see the text "([^"]*)"$/, async function (text: string) {
+  await expect(this.page.getByText(text, { exact: true })).toBeVisible();
+});
+
+Then(/^I should not see the button "([^"]*)"$/, async function (label: string) {
+  await expect(this.page.getByRole('button', { name: label, exact: true })).toHaveCount(0);
+});
+
+Then(/^the button "([^"]*)" should be disabled$/, async function (label: string) {
+  await expect(this.page.getByRole('button', { name: label, exact: true })).toBeDisabled();
+});
+
+When(/^I write the comment "([^"]*)"$/, async function (content: string) {
+  await this.page.getByLabel('Add a comment').fill(content);
+});
+
+When('I reload the page', async function () {
+  await this.page.reload();
+});
+
+Then(/^I should see "([^"]*)" in the comment list$/, async function (content: string) {
+  const list = this.page.getByRole('region', { name: 'Comments', exact: true });
+  await expect(list.getByRole('listitem').filter({ hasText: content })).toHaveCount(1);
 });

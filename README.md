@@ -1,6 +1,6 @@
-# VibeCheck – Web
+# VibeCheck Web
 
-Next.js (App Router) frontend of VibeCheck, an event discovery app for Erasmus students. It consumes the [`vibecheck-api`](https://github.com/UdL-EPS-SoftArch/vibecheck-api) Spring Data REST (HAL+JSON) backend, with shadcn/ui, `react-hook-form`, and Cucumber + Playwright E2E BDD testing.
+Next.js (App Router) frontend for VibeCheck, an event discovery app for international students. It consumes the [`vibecheck-api`](https://github.com/UdL-EPS-SoftArch/vibecheck-api) Spring Data REST backend using HAL+JSON and includes Cucumber + Playwright E2E tests.
 
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-web?logo=github)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/issues)
 [![CI/CD](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions)
@@ -8,22 +8,61 @@ Next.js (App Router) frontend of VibeCheck, an event discovery app for Erasmus s
 
 ## Vision
 
-**For** students learning full-stack web engineering with Next.js and Spring Data REST
-**who** want to practice modern React Server/Client Components and hypermedia-driven API consumption
-**the project** is a frontend template project
-**that** provides user registration, Basic authentication, and secured record management integrated with a HAL+JSON backend
-**Unlike** other templates, this one is designed for iterative feature building with E2E BDD (Cucumber + Playwright) tests driving the development
+**For** Erasmus and international students in Lleida
+**who** want to discover activities and meet people
+**VibeCheck** is an event discovery app
+**that** helps students explore public events and view event details
+**Unlike** generic event listings, VibeCheck focuses on helping international students find community.
 
 ## Getting Started
 
-1. Start the Spring Boot backend ([`spring-template`](https://github.com/UdL-EPS-SoftArch/spring-template)) on `http://127.0.0.1:8080`.
-2. Run the Next.js development server:
+### Prerequisites
+
+- Node.js 20.9 or newer and npm
+- Java 21 and Maven (for the backend)
+
+### Start the backend
+
+In the `vibecheck-api` repository:
 
 ```bash
+mvn spring-boot:run
+```
+
+The API runs at `http://127.0.0.1:8080`. The local demo account is `demo` / `password`.
+
+The backend uses an in-memory database. Recreate the sample events after each backend restart; the Part A E2E scenarios expect them to exist. In PowerShell, run this once after the backend starts:
+
+```powershell
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("demo:password"))
+$headers = @{ Authorization = "Basic $auth"; Accept = "application/hal+json" }
+$events = @(
+  @{ title = "Part A Sample: Erasmus Study Meetup"; description = "A study and language exchange meetup for international students at the University of Lleida."; address = "Universitat de Lleida, Plaça de Víctor Siurana 1, Lleida"; dateTime = "2027-01-16T16:00:00Z"; maxParticipants = 20; estimatedCost = 0; subcategory = "/subcategories/16" },
+  @{ title = "Part A Sample: Erasmus Running Group"; description = "A casual weekend running meetup for international students at Parc de la Mitjana, Lleida."; address = "Parc de la Mitjana, Lleida"; dateTime = "2027-01-23T09:00:00Z"; maxParticipants = 16; estimatedCost = 0; subcategory = "/subcategories/9" },
+  @{ title = "Part A Sample: Weekend Trip to Tarragona"; description = "Join other Erasmus students for a weekend visit to Tarragona; travel from Lleida together."; address = "Plaça de la Font, Tarragona"; dateTime = "2027-02-13T08:00:00Z"; maxParticipants = 12; estimatedCost = 0; subcategory = "/subcategories/5" }
+)
+foreach ($event in $events) {
+  $body = ConvertTo-Json -InputObject $event -Compress
+  Invoke-RestMethod -Uri "http://127.0.0.1:8080/events" -Method Post -Headers $headers -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($body))
+}
+```
+
+### Start the frontend
+
+In the `vibecheck-web` repository:
+
+```bash
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Windows, if the npm dev script fails, start Next.js directly:
+
+```powershell
+npx next dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). If the backend is hosted at another URL, configure `API_BASE_URL` or `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
 
 ## Running E2E BDD Tests
 
@@ -33,9 +72,11 @@ With both the backend (`http://127.0.0.1:8080`) and frontend (`http://localhost:
 npm run test:e2e
 # or concise CI output:
 npm run test:e2e:ci
+# run only the Part A event scenarios:
+npm run test:e2e:ci -- --tags @part-a
 ```
 
-Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
+Run the E2E tests with both services running and the sample events created. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
 
 ## Deployment
 
@@ -69,3 +110,7 @@ For complete stage-by-stage instructions and command workflows, see **[AI_DEVELO
 - **`skills/nextjs-hal-api/SKILL.md`**: Create TypeScript HAL entity types (`src/types/`) and Spring Data REST API service classes (`src/api/`).
 - **`skills/nextjs-ui-pages/SKILL.md`**: Create Next.js App Router Server/Client pages and `react-hook-form` + shadcn/ui forms (`src/app/`).
 - **`skills/sdd-bdd-verifier/SKILL.md`**: Run `npm run test:e2e:ci` and `npm run build` and diagnose test failures.
+
+## AI Use Declaration
+
+GitHub Copilot (Copilot SDK in VS Code) was used to inspect repository conventions, assist with the Part A event list and detail pages, search and category filtering, the homepage entry point, E2E scenarios, and setup documentation. It also helped run and diagnose lint, TypeScript, and E2E checks. The student is responsible for reviewing the changes and confirming their correctness before submission. The team, not the AI, will decide what to do with backend PR #11.
