@@ -2,10 +2,9 @@
 
 Next.js (App Router) frontend for VibeCheck, an event discovery app for international students. It consumes the [`vibecheck-api`](https://github.com/UdL-EPS-SoftArch/vibecheck-api) Spring Data REST backend using HAL+JSON and includes Cucumber + Playwright E2E tests.
 
-[![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/react-template?logo=github)](https://github.com/UdL-EPS-SoftArch/react-template/issues)
-[![CI/CD](https://github.com/UdL-EPS-SoftArch/react-template/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/react-template/actions)
-[![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/react-template/reports/results.html)
-[![Deployment status](https://img.shields.io/github/deployments/UdL-EPS-SoftArch/react-template/github-pages?label=deployment)](https://react-template-sage.vercel.app)
+[![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-web?logo=github)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/issues)
+[![CI/CD](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/vibecheck-web/actions)
+[![Cucumber Reports](https://img.shields.io/badge/cucumber-reports-brightgreen)](https://UdL-EPS-SoftArch.github.io/vibecheck-web/reports/results.html)
 
 ## Vision
 
@@ -78,6 +77,22 @@ npm run test:e2e:ci -- --tags @part-a
 ```
 
 Run the E2E tests with both services running and the sample events created. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
+
+## Deployment
+
+- **Web (Vercel):** the `deploy-vercel` job in `.github/workflows/ci-cd.yml` deploys `main` after the build and E2E jobs pass.
+- **API (Fly.io):** `vibecheck-api`, profile `flyio`.
+
+Configuration:
+
+| Where | Name | Purpose |
+|---|---|---|
+| Vercel project (build time) | `NEXT_PUBLIC_API_BASE_URL` | Public URL of the API. The browser reads it, so it must be set before the build. |
+| GitHub secrets | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Used by the deploy job. |
+| Fly.io secrets | `DEFAULT_PASSWORD` | Password of the seeded `demo` user. Required by the `flyio` profile. |
+| Fly.io env | `ALLOWED_ORIGINS` | Comma-separated origins allowed by CORS (the Vercel URLs of the web). |
+
+Live URLs (filled in after the first deployment): web `TBD`, API `TBD`.
 
 ## AI-Assisted Spec-Driven Development (SDD)
 

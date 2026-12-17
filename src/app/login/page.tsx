@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { useAuth } from "@/app/components/authentication";
-import { deleteCookie, setCookie } from "cookies-next";
+import { setSessionCookie, useAuth } from "@/app/components/authentication";
+import { deleteCookie } from "cookies-next";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,14 +31,7 @@ export default function LoginPage() {
     const [ errorMessage, setErrorMessage ] = useState<string | null>(null);
 
     async function login(username: string, password: string) {
-        const authorization = `Basic ${btoa(`${username}:${password}`)}`;
-        // Secure is accepted on http://localhost by current browsers, so it can stay on in development.
-        setCookie("MYAPP_AUTH", authorization, {
-            path: "/",
-            secure: true,
-            sameSite: "strict",
-            httpOnly: false,
-        });
+        setSessionCookie(username, password);
         const service = new UsersService(clientAuthProvider());
         // getCurrentUser() returns null when there is no session cookie; treat that as a failed login.
         const user = await service.getCurrentUser();
