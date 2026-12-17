@@ -6,6 +6,7 @@ import { isHalError } from "@/api/halClient";
 import { UsersService } from "@/api/userApi";
 import { useAuth } from "@/app/components/authentication";
 import ReportedContent from "@/app/components/admin/ReportedContent";
+import UserModeration from "@/app/components/admin/UserModeration";
 import { clientAuthProvider } from "@/lib/authProvider";
 
 type Access =
@@ -62,7 +63,12 @@ export default function AdminPage() {
                         Could not check your account. Reload the page to try again.
                     </p>
                 )}
-                {access.state === "admin" && <ReportedContent />}
+                {access.state === "admin" && (
+                    <>
+                        <ReportedContent />
+                        <UserModeration currentUsername={access.username} />
+                    </>
+                )}
             </div>
         </main>
     );
