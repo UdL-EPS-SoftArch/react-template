@@ -83,3 +83,18 @@ Given('the API reports the account as suspended', async function () {
     }),
   );
 });
+
+Then('I should still be logged in as that user', async function () {
+  await expect(this.page.getByRole('link', { name: username, exact: true })).toBeVisible();
+  await expect(this.page.locator('#username')).toHaveValue(username);
+});
+
+When(/^I change my email to "([^"]*)" and save$/, async function (email: string) {
+  await this.page.fill('#email', email);
+  await this.page.getByRole('button', { name: 'Save changes' }).click();
+});
+
+Then(/^I should see the error "([^"]*)" next to the email field$/, async function (message: string) {
+  const input = this.page.locator('#email');
+  await expect(input.locator('xpath=ancestor::div[1]').getByText(message, { exact: true })).toBeVisible();
+});

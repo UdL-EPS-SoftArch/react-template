@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ProfileUpdate, UsersService } from "@/api/userApi";
 import { detailProperties, isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
-import { useAuth } from "@/app/components/authentication";
+import { setSessionCookie, useAuth } from "@/app/components/authentication";
 import { User } from "@/types/user";
 
 type FormValues = {
@@ -80,11 +80,17 @@ export default function ProfilePage() {
 
         try {
             const updated = await new UsersService(clientAuthProvider()).updateUser(user.username, changes);
+            // The session cookie holds the old password; replace it so the user stays logged in.
+            if (data.password) setSessionCookie(user.username, data.password);
             setCurrentUser(updated);
             setUser(updated);
             reset({ fullName: updated.fullName ?? "", email: updated.email ?? "", password: "" });
             setSaved(true);
         } catch (err) {
+            if (isHalError(err, 409)) {
+                setError("email", { message: "This email is already in use." });
+                return;
+            }
             if (isHalError(err, 400)) {
                 const fields = detailProperties(err.detail).filter((p): p is Field => FIELDS.includes(p as Field));
                 if (fields.length === 0) {

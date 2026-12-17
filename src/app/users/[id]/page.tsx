@@ -70,7 +70,8 @@ export default function UserDetailPage() {
                             </p>
                         )}
 
-                        {user.email && (
+                        {/* The API returns every user's email to logged-in users; show it only on your own profile. */}
+                        {isOwnProfile && user.email && (
                             <p className="text-gray-700">
                                 <strong>Email:</strong> {user.email}
                             </p>
