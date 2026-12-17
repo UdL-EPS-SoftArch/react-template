@@ -34,6 +34,13 @@ Scope: user actions on events in the web frontend (create, edit, delete, join/le
 - Ask Part B to allow extra headers in `halClient.ts` if we want `If-Match`.
 - Point CI at our backend (Part B) so the e2e scenarios do not depend on the template image.
 
+## Extra work: admin and moderation (2026-12-17)
+- `/admin` lists reported events and comments with their details, removes them, and suspends or reactivates students, each after a confirmation. It has loading, empty, error, logged-out and access-denied states (`adminApi.ts`, `app/components/admin/`).
+- The API creates the `admin` user only when `ADMIN_PASSWORD` is set (at least 8 characters).
+- E2E: `tests/e2e/part-c-admin-*.feature`. Scenarios tagged `@admin` are skipped when `ADMIN_PASSWORD` is not set, so set it both for the API and for the test run. CI does not set it yet.
+- Checks: `tsc` and `npm run build` pass, `eslint` has the same warning in `loginbar.tsx`, 34 of 34 e2e scenarios pass with the admin password set.
+- Not included: dismissing a report without removing the content; users and reports are loaded all at once, with no paging controls.
+
 ## AI-use declaration (Part C)
 - Tool: Claude Code (Claude Sonnet 5.5), used as a coding agent on branch `giulioWeb`.
 - What it did: read the repo conventions and the API features, checked each API call with curl, wrote the components, API service, e2e scenarios and these notes, and ran lint, type check, build, the test suites and browser checks.
