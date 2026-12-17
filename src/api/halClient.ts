@@ -30,6 +30,18 @@ export function isHalError(error: unknown, status?: number): error is HalError {
     return error instanceof HalError && (status === undefined || error.status === status);
 }
 
+/** Property names from a validation detail such as "email: <message>; password: <message>". */
+export function detailProperties(detail?: string): string[] {
+    if (!detail) return [];
+    return detail
+        .split("; ")
+        .map((part) => {
+            const separator = part.indexOf(": ");
+            return separator > 0 ? part.slice(0, separator) : "";
+        })
+        .filter(Boolean);
+}
+
 // Error bodies may be empty or not JSON, so reading them must never hide the HTTP status.
 async function readErrorDetail(res: Response): Promise<string | undefined> {
     try {

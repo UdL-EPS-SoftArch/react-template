@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { User } from "@/types/user";
 import { UsersService } from "@/api/userApi";
-import { isHalError } from "@/api/halClient";
+import { detailProperties, isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
 
 type FormValues = {
@@ -33,11 +33,7 @@ const FIELD_ERRORS: Record<Field, string> = {
 
 // HalError.detail looks like "email: <message>; password: <message>".
 function fieldsFromDetail(detail?: string): Field[] {
-    if (!detail) return [];
-    return detail
-        .split("; ")
-        .map((part) => part.slice(0, part.indexOf(": ")))
-        .filter((prop): prop is Field => FIELDS.includes(prop as Field));
+    return detailProperties(detail).filter((prop): prop is Field => FIELDS.includes(prop as Field));
 }
 
 const inputClass = "h-11";
