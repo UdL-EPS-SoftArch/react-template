@@ -1,5 +1,6 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
+import type { Route } from 'playwright';
 
 const API = 'http://127.0.0.1:8080';
 const WEB = 'http://localhost:3000';
@@ -69,4 +70,16 @@ Then('the username field should be disabled', async function () {
 
 Then(/^I should not see the link "([^"]*)"$/, async function (label: string) {
   await expect(this.page.getByRole('link', { name: label, exact: true })).toHaveCount(0);
+});
+
+// There is no admin in the local seed to suspend a real account, so the API answer is simulated.
+// The backend's 403 for suspended users is checked separately against the real API.
+Given('the API reports the account as suspended', async function () {
+  await this.page.route('**/identity', (route: Route) =>
+    route.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Account suspended' }),
+    }),
+  );
 });
