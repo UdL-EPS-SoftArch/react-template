@@ -41,9 +41,15 @@ Scope: user actions on events in the web frontend (create, edit, delete, join/le
 - Checks: `tsc` and `npm run build` pass, `eslint` has the same warning in `loginbar.tsx`, 34 of 34 e2e scenarios pass with the admin password set.
 - Not included: dismissing a report without removing the content; users and reports are loaded all at once, with no paging controls.
 
+## Merge into main (2026-12-17)
+- API: `giulio` merged into `main` (`c81acdc`) after `mvn test`: 165 of 165 pass.
+- Web: the latest `main` (Part B profile and navbar work) merged into `giulioWeb` without conflicts, then into `main` (`ad846b9`).
+- Checks on the merged code, with the API from `main` and a temporary admin password: `tsc` and `npm run build` pass, `eslint` has one warning in `loginbar.tsx`, 41 of 41 e2e scenarios pass with none skipped.
+- Still open: CI does not set `ADMIN_PASSWORD`, so the `@admin` scenarios are skipped there.
+
 ## AI-use declaration (Part C)
 - Tool: Claude Code (Claude Sonnet 5.5), used as a coding agent on branch `giulioWeb`.
 - What it did: read the repo conventions and the API features, checked each API call with curl, wrote the components, API service, e2e scenarios and these notes, and ran lint, type check, build, the test suites and browser checks.
-- What it did not do: it did not decide scope or order (the student gave the go for each task). It pushed `main` only once, on 2026-12-15, at the student's explicit request.
+- What it did not do: it did not decide scope or order (the student gave the go for each task). It pushed `main` only at the student's explicit request (2026-12-15 and 2026-12-17).
 - Review: the student reviews the changes and authorizes each push; a running log is kept in `part-c-ai-notes.md`.
 - Limits we saw: the AI's first version of the edit form lost the pre-filled subcategory and only the e2e test showed it; some browser checks needed a fix to the test timing, not to the code.
