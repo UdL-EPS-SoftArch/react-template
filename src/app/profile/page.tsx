@@ -126,7 +126,9 @@ export default function ProfilePage() {
                 <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
                     <Card className="w-full max-w-md">
                         <CardHeader>
-                            <CardTitle>Your profile</CardTitle>
+                            <CardTitle>
+                                <h1 className="text-2xl font-semibold leading-none">Your profile</h1>
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
