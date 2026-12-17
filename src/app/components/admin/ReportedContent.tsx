@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AdminService, type ReportedItem } from "@/api/adminApi";
+import { isHalError } from "@/api/halClient";
 import { adminErrorMessage } from "@/app/components/admin/adminErrors";
+import ConfirmAction from "@/app/components/admin/ConfirmAction";
 import { clientAuthProvider } from "@/lib/authProvider";
 
 const formatDate = (iso: string) => new Intl.DateTimeFormat("en-GB", {
@@ -27,6 +29,16 @@ export default function ReportedContent() {
         load();
     }, [load]);
 
+    async function remove(uri: string) {
+        try {
+            await new AdminService(clientAuthProvider()).removeContent(uri);
+        } catch (e) {
+            // Someone else removed it first: the list only needs refreshing.
+            if (!isHalError(e, 404)) throw e;
+        }
+        await load();
+    }
+
     return (
         <section aria-labelledby="reported-content" className="grid gap-4">
             <h2 id="reported-content" className="text-lg font-semibold">Reported content</h2>
@@ -44,14 +56,16 @@ export default function ReportedContent() {
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">There are no reports to review.</p>
             ) : (
                 <ul className="grid gap-3">
-                    {reports.map(report => <ReportItem key={report.uri} report={report} />)}
+                    {reports.map(report => <ReportItem key={report.uri} report={report} onRemove={remove} />)}
                 </ul>
             )}
         </section>
     );
 }
 
-function ReportItem({ report }: { report: ReportedItem }) {
+type ItemProps = { report: ReportedItem; onRemove: (uri: string) => Promise<void> };
+
+function ReportItem({ report, onRemove }: ItemProps) {
     const { target } = report;
     const name = target.kind === "event" ? target.title : target.content;
     return (
@@ -67,6 +81,11 @@ function ReportItem({ report }: { report: ReportedItem }) {
                 {` · Reported by ${report.reporter ?? "unknown"}`}
                 {report.created && ` on ${formatDate(report.created)}`}
             </p>
+            <ConfirmAction destructive label={`Remove ${target.kind}`} confirmLabel="Yes, remove"
+                           question={target.kind === "event"
+                               ? "Remove this event and its comments? This cannot be undone."
+                               : "Remove this comment? This cannot be undone."}
+                           onConfirm={() => onRemove(target.uri)} />
         </li>
     );
 }
