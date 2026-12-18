@@ -27,16 +27,35 @@ Scope: user actions on events in the web frontend (create, edit, delete, join/le
 - Back-end: `mvn test` 160 tests passed and curl checks of each action returned the expected status codes (2026-12-15).
 - Front-end, after merging `main`: `tsc` and `npm run build` pass; `eslint` has one warning in `loginbar.tsx` (not ours). `npm run test:e2e:ci`: 25 scenarios, all pass.
 - The delete, join/leave and comment scenarios run on the real event detail page.
-- Not covered by e2e: the admin case, a logged-in user who is not the creator, and a place taken while the page is open. The full-event scenario registers a new user on every run and does not remove it.
+- Not covered by e2e: a logged-in user who is not the creator, an admin using the delete button on the event page, and a place taken while the page is open. The full-event scenario registers a new user on every run and does not remove it.
 
 ## Next steps
 - Add an e2e scenario for a logged-in user who is not the creator.
 - Ask Part B to allow extra headers in `halClient.ts` if we want `If-Match`.
-- Point CI at our backend (Part B) so the e2e scenarios do not depend on the template image.
+- Merge the three pending branches and check that CI runs the `@admin` scenarios.
+
+## Extra work: admin and moderation (2026-12-17)
+- `/admin` lists reported events and comments with their details, removes them, and suspends or reactivates students, each after a confirmation. It has loading, empty, error, logged-out and access-denied states (`adminApi.ts`, `app/components/admin/`).
+- The API creates the `admin` user only when `ADMIN_PASSWORD` is set (at least 8 characters).
+- E2E: `tests/e2e/part-c-admin-*.feature`. Scenarios tagged `@admin` are skipped when `ADMIN_PASSWORD` is not set, so set it both for the API and for the test run. CI sets it on branch `ci/admin-password`, not merged yet.
+- Checks: `tsc` and `npm run build` pass, `eslint` has the same warning in `loginbar.tsx`, 34 of 34 e2e scenarios pass with the admin password set.
+- Not included: dismissing a report without removing the content; users and reports are loaded all at once, with no paging controls.
+
+## Merge into main (2026-12-17)
+- API: `giulio` merged into `main` (`c81acdc`) after `mvn test`: 165 of 165 pass.
+- Web: the latest `main` (Part B profile and navbar work) merged into `giulioWeb` without conflicts, then into `main` (`ad846b9`).
+- Checks on the merged code, with the API from `main` and a temporary admin password: `tsc` and `npm run build` pass, `eslint` has one warning in `loginbar.tsx`, 41 of 41 e2e scenarios pass with none skipped.
+- Open at that time: CI did not set `ADMIN_PASSWORD`, so the `@admin` scenarios were skipped there.
+
+## Final state (2026-12-17)
+- A browser check of `/admin` against a real server found two bugs, both fixed: a suspended user got 401 instead of 403, so the login page said the password was wrong; and long unbroken words in reported content made the page scroll sideways on mobile.
+- Why the tests missed the first one: MockMvc does not perform the `/error` dispatch, and the web e2e scenario simulates the API answer. `ErrorStatusTest` now checks it on a real server.
+- Checks: `mvn test` 168 of 168; `tsc` and `npm run build` pass; `eslint` has one warning in `loginbar.tsx`; 41 of 41 e2e scenarios pass with a temporary admin password.
+- Not yet in `main`: the API fix (branch `giulio`), the mobile fix and these notes (`giulioWeb`), and the CI admin password (`ci/admin-password`).
 
 ## AI-use declaration (Part C)
-- Tool: Claude Code (Claude Sonnet 5.5), used as a coding agent on branch `giulioWeb`.
-- What it did: read the repo conventions and the API features, checked each API call with curl, wrote the components, API service, e2e scenarios and these notes, and ran lint, type check, build, the test suites and browser checks.
-- What it did not do: it did not decide scope or order (the student gave the go for each task). It pushed `main` only once, on 2026-12-15, at the student's explicit request.
-- Review: the student reviews the changes and authorizes each push; a running log is kept in `part-c-ai-notes.md`.
+- Tool: Claude Code (Claude Sonnet 5.5), used as a coding agent in `vibecheck-web` and `vibecheck-api`.
+- What it did: read the repo conventions and the API features, checked API calls with curl, wrote the components, the API service, the admin page, the back-end changes (admin account, security fix), tests, the CI step and these notes, merged branches, and ran lint, type check, build, the test suites and browser checks.
+- What it did not do: it did not decide scope or order (the student gave the go for each task). It pushed `main` only at the student's explicit request (2026-12-15 and 2026-12-17).
+- Review: the student authorizes pushes and opens pull requests; a running log is kept in `part-c-ai-notes.md`, outside the repositories. The browser checks so far were automated by the AI; no manual check by a person is recorded.
 - Limits we saw: the AI's first version of the edit form lost the pre-filled subcategory and only the e2e test showed it; some browser checks needed a fix to the test timing, not to the code.

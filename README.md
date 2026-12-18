@@ -78,7 +78,7 @@ Configuration:
 | Fly.io secrets | `DEFAULT_PASSWORD` | Password of the seeded `demo` user. Required by the `flyio` profile. |
 | Fly.io env | `ALLOWED_ORIGINS` | Comma-separated origins allowed by CORS (the Vercel URLs of the web). |
 
-Live URLs (filled in after the first deployment): web `TBD`, API `TBD`.
+Live URLs: web https://vibecheck-web-omega.vercel.app, API https://vibecheck-api-udl.fly.dev.
 
 ## AI-Assisted Spec-Driven Development (SDD)
 
