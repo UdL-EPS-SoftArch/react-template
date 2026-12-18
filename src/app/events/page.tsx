@@ -1,18 +1,25 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { getHal, HalError, isHalError, mergeHalArray } from "@/api/halClient";
 import { serverAuthProvider } from "@/lib/authProvider";
 import type { Event } from "@/types/event";
 import type { Category } from "@/types/category";
+import type { Subcategory } from "@/types/subcategory";
+import EventFilters, { type EventCategoryOption, type EventSubcategoryOption } from "./EventFilters";
 
 type EventsPageProps = {
     searchParams: Promise<{
         keyword?: string | string[];
         category?: string | string[];
+        subcategory?: string | string[];
     }>;
+};
+
+type EventListEntry = {
+    event: Event;
+    subcategoryUri: string;
+    subcategoryName: string;
 };
 
 export default function EventsPage({ searchParams }: EventsPageProps) {
@@ -43,26 +50,58 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     const params = await searchParams;
     const keyword = firstQueryValue(params.keyword);
     const requestedCategory = firstQueryValue(params.category);
-    let categories: Category[] = [];
-    let events: Event[] = [];
-    let selectedCategory: Category | undefined;
+    const requestedSubcategoryUri = firstQueryValue(params.subcategory);
+    let categories: EventCategoryOption[] = [];
+    let subcategories: EventSubcategoryOption[] = [];
+    let events: EventListEntry[] = [];
+    let selectedCategory: EventCategoryOption | undefined;
+    let selectedSubcategory: EventSubcategoryOption | undefined;
     let invalidCategory = false;
+    let invalidSubcategory = false;
     let errorMessage: string | undefined;
 
     try {
-        const categoryCollection = await getHal("/categories", serverAuthProvider);
-        categories = mergeHalArray<Category>(categoryCollection.embeddedArray("categories") || []);
+        const [categoryCollection, loadedSubcategories] = await Promise.all([
+            getHal("/categories", serverAuthProvider),
+            loadSubcategoryOptions(),
+        ]);
+        categories = mergeHalArray<Category>(categoryCollection.embeddedArray("categories") || [])
+            .map((category) => ({ name: category.name, uri: category.uri }));
+        subcategories = loadedSubcategories;
         selectedCategory = categories.find(
             (category) => category.name.toLocaleLowerCase() === requestedCategory.toLocaleLowerCase(),
         );
         invalidCategory = Boolean(requestedCategory && !selectedCategory);
+        selectedSubcategory = subcategories.find((subcategory) => subcategory.uri === requestedSubcategoryUri);
+        invalidSubcategory = Boolean(
+            requestedSubcategoryUri &&
+            (!selectedSubcategory ||
+                (selectedCategory &&
+                    selectedSubcategory.categoryName.toLocaleLowerCase() !== selectedCategory.name.toLocaleLowerCase())),
+        );
 
-        if (!invalidCategory) {
+        if (!invalidCategory && !invalidSubcategory) {
             const eventCollection = await getHal(
-                getEventsPath(keyword, selectedCategory?.name ?? ""),
+                getEventsPath(keyword, selectedCategory?.name ?? selectedSubcategory?.categoryName ?? ""),
                 serverAuthProvider,
             );
-            events = mergeHalArray<Event>(eventCollection.embeddedArray("events") || []);
+            const loadedEvents = mergeHalArray<Event>(eventCollection.embeddedArray("events") || []);
+            const subcategoryByUri = new Map(subcategories.map((subcategory) => [subcategory.uri, subcategory]));
+            events = await Promise.all(loadedEvents.map(async (event) => {
+                const relation = await getHal(event.link("subcategory").href, serverAuthProvider);
+                const subcategory = mergeHalArray<Subcategory>([relation])[0];
+                if (!subcategory.uri) {
+                    throw new Error(`The subcategory for event "${event.title}" has no URI.`);
+                }
+                return {
+                    event,
+                    subcategoryUri: subcategory.uri,
+                    subcategoryName: subcategoryByUri.get(subcategory.uri)?.name ?? subcategory.name,
+                };
+            }));
+            if (selectedSubcategory) {
+                events = events.filter((entry) => entry.subcategoryUri === selectedSubcategory?.uri);
+            }
         }
     } catch (error) {
         if (isHalError(error, 403)) {
@@ -89,9 +128,31 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     if (invalidCategory) {
         return (
             <>
-                <EventFilters categories={categories} keyword={keyword} />
+                <EventFilters
+                    key={`${requestedCategory}:${requestedSubcategoryUri}`}
+                    categories={categories}
+                    subcategories={subcategories}
+                    keyword={keyword}
+                />
                 <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
                     That category is not available. Choose a category from the list and search again.
+                </p>
+            </>
+        );
+    }
+
+    if (invalidSubcategory) {
+        return (
+            <>
+                <EventFilters
+                    key={`${selectedCategory?.name ?? ""}:${requestedSubcategoryUri}`}
+                    categories={categories}
+                    subcategories={subcategories}
+                    keyword={keyword}
+                    selectedCategory={selectedCategory?.name ?? ""}
+                />
+                <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                    That subcategory is not available for the selected category. Choose a subcategory from the list and search again.
                 </p>
             </>
         );
@@ -100,19 +161,26 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     return (
         <>
             <EventFilters
+                key={`${selectedCategory?.name ?? ""}:${selectedSubcategory?.uri ?? ""}`}
                 categories={categories}
+                subcategories={subcategories}
                 keyword={keyword}
                 selectedCategory={selectedCategory?.name ?? ""}
+                selectedSubcategoryUri={selectedSubcategory?.uri ?? ""}
             />
             <p role="status" aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-400">
                 Found {events.length} {events.length === 1 ? "event" : "events"}
                 {keyword ? ` for "${keyword}"` : ""}
-                {selectedCategory ? ` in ${selectedCategory.name}` : ""}.
+                {selectedSubcategory
+                    ? ` in ${selectedSubcategory.categoryName} / ${selectedSubcategory.name}`
+                    : selectedCategory
+                        ? ` in ${selectedCategory.name}`
+                        : ""}.
             </p>
             {events.length === 0 ? (
                 <p className="rounded-lg border border-zinc-200 bg-white p-6 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
-                    {keyword || selectedCategory
-                        ? "No events match your search. Try another keyword or category."
+                    {keyword || selectedCategory || selectedSubcategory
+                        ? "No events match your search. Try another keyword, category, or subcategory."
                         : "No events are available yet. Check back soon."}
                 </p>
             ) : (
@@ -122,73 +190,28 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     );
 }
 
-function EventFilters({
-    categories,
-    keyword,
-    selectedCategory = "",
-}: {
-    categories: Category[];
-    keyword: string;
-    selectedCategory?: string;
-}) {
-    return (
-        <form action="/events" method="get" className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.65fr)_auto] sm:items-end">
-                <div className="space-y-2">
-                    <label htmlFor="event-keyword" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        Keyword (event title)
-                    </label>
-                    <Input
-                        id="event-keyword"
-                        type="search"
-                        name="keyword"
-                        defaultValue={keyword}
-                        placeholder="e.g. running"
-                        autoComplete="off"
-                        aria-describedby="event-search-help"
-                        className="h-11"
-                    />
-                </div>
-                <div className="space-y-2">
-                    <label htmlFor="event-category" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        Category
-                    </label>
-                    <select
-                        id="event-category"
-                        name="category"
-                        defaultValue={selectedCategory}
-                        className="h-11 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                    >
-                        <option value="">All categories</option>
-                        {categories.map((category) => (
-                            <option key={category.uri ?? category.name} value={category.name}>
-                                {category.name}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <Button type="submit" className="h-11">
-                        Search events
-                    </Button>
-                    {(keyword || selectedCategory) && (
-                        <Button variant="outline" className="h-11" asChild>
-                            <Link href="/events">Clear filters</Link>
-                        </Button>
-                    )}
-                </div>
-            </div>
-            <p id="event-search-help" className="text-sm text-zinc-600 dark:text-zinc-400">
-                Search matches event titles. You can combine a keyword with a category.
-            </p>
-        </form>
-    );
+async function loadSubcategoryOptions(): Promise<EventSubcategoryOption[]> {
+    const collection = await getHal("/subcategories?size=200", serverAuthProvider);
+    const subcategories = mergeHalArray<Subcategory>(collection.embeddedArray("subcategories") || []);
+
+    return Promise.all(subcategories.map(async (subcategory) => {
+        if (!subcategory.uri) {
+            throw new Error(`Subcategory "${subcategory.name}" has no URI.`);
+        }
+        const categoryResource = await getHal(subcategory.link("category").href, serverAuthProvider);
+        const category = mergeHalArray<Category>([categoryResource])[0];
+        return {
+            uri: subcategory.uri,
+            name: subcategory.name,
+            categoryName: category.name,
+        };
+    }));
 }
 
-function EventList({ events }: { events: Event[] }) {
+function EventList({ events }: { events: EventListEntry[] }) {
     return (
         <ul className="grid gap-4 md:grid-cols-2">
-            {events.map((event) => {
+            {events.map(({ event, subcategoryName }) => {
                 const eventId = event.uri?.split("/").filter(Boolean).pop();
                 const dateTime = new Intl.DateTimeFormat("en-GB", {
                     dateStyle: "long",
@@ -222,6 +245,10 @@ function EventList({ events }: { events: Event[] }) {
                                     <div>
                                         <dt className="font-medium text-zinc-500 dark:text-zinc-400">Address</dt>
                                         <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.address}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Subcategory</dt>
+                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{subcategoryName}</dd>
                                     </div>
                                     <div>
                                         <dt className="font-medium text-zinc-500 dark:text-zinc-400">Estimated cost</dt>

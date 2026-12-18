@@ -31,21 +31,7 @@ mvn spring-boot:run
 
 The API runs at `http://127.0.0.1:8080`. The local demo account is `demo` / `password`.
 
-The backend uses an in-memory database. Recreate the sample events after each backend restart; the Part A E2E scenarios expect them to exist. In PowerShell, run this once after the backend starts:
-
-```powershell
-$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("demo:password"))
-$headers = @{ Authorization = "Basic $auth"; Accept = "application/hal+json" }
-$events = @(
-  @{ title = "Part A Sample: Erasmus Study Meetup"; description = "A study and language exchange meetup for international students at the University of Lleida."; address = "Universitat de Lleida, Plaça de Víctor Siurana 1, Lleida"; dateTime = "2027-01-16T16:00:00Z"; maxParticipants = 20; estimatedCost = 0; subcategory = "/subcategories/16" },
-  @{ title = "Part A Sample: Erasmus Running Group"; description = "A casual weekend running meetup for international students at Parc de la Mitjana, Lleida."; address = "Parc de la Mitjana, Lleida"; dateTime = "2027-01-23T09:00:00Z"; maxParticipants = 16; estimatedCost = 0; subcategory = "/subcategories/9" },
-  @{ title = "Part A Sample: Weekend Trip to Tarragona"; description = "Join other Erasmus students for a weekend visit to Tarragona; travel from Lleida together."; address = "Plaça de la Font, Tarragona"; dateTime = "2027-02-13T08:00:00Z"; maxParticipants = 12; estimatedCost = 0; subcategory = "/subcategories/5" }
-)
-foreach ($event in $events) {
-  $body = ConvertTo-Json -InputObject $event -Compress
-  Invoke-RestMethod -Uri "http://127.0.0.1:8080/events" -Method Post -Headers $headers -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($body))
-}
-```
+By default, the backend uses a file-backed H2 database at `data/vibecheck.mv.db`. It creates the demo user, categories, and three sample events on first startup. Events created or edited afterward persist across backend restarts, so no manual event-seeding command is needed. The test profile uses a separate in-memory database.
 
 ### Start the frontend
 
@@ -76,7 +62,7 @@ npm run test:e2e:ci
 npm run test:e2e:ci -- --tags @part-a
 ```
 
-Run the E2E tests with both services running and the sample events created. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
+Run the E2E tests with both services running. The backend creates its sample events automatically on first local startup. If Playwright reports that Chromium is missing, install it with `npx playwright install chromium`. Reports are generated in `playwright-report/results.html` and `playwright-report/results.json`.
 
 ## Deployment
 
