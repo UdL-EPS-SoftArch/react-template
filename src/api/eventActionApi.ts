@@ -5,6 +5,7 @@ import type { Subcategory } from "@/types/subcategory";
 import type { User } from "@/types/user";
 import type { Comment, CommentPayload } from "@/types/comment";
 import type { EventFormValues } from "@/types/eventForm";
+import type { Report, ReportPayload } from "@/types/report";
 import { localInputToIso } from "@/lib/dateUtils";
 
 /** Converts the form strings into the JSON body the API expects (UTC instant). */
@@ -82,10 +83,14 @@ export class EventActionService {
         return mergeHalArray<Comment>(resource.embeddedArray("comments") || []);
     }
 
+    async getEventSubcategory(event: Event): Promise<Subcategory> {
+        const resource = await getHal(event.link("subcategory").href, this.authProvider);
+        return mergeHal<Subcategory>(resource);
+    }
+
     /** URI of the event's subcategory, e.g. "/subcategories/1". */
     async getEventSubcategoryUri(event: Event): Promise<string> {
-        const resource = await getHal(event.link("subcategory").href, this.authProvider);
-        return mergeHal<Subcategory>(resource).uri ?? "";
+        return (await this.getEventSubcategory(event)).uri ?? "";
     }
 
     async updateEvent(id: string, patch: Partial<EventPayload>): Promise<Event> {
@@ -122,5 +127,24 @@ export class EventActionService {
     async createComment(payload: CommentPayload): Promise<Comment> {
         const resource = await postHal("/comments", payload, this.authProvider);
         return mergeHal<Comment>(resource);
+    }
+
+    async getCommentAuthorUsername(comment: Comment): Promise<string> {
+        const resource = await getHal(comment.link("author").href, this.authProvider);
+        return mergeHal<User>(resource).username;
+    }
+
+    async updateComment(commentUri: string, content: string): Promise<Comment> {
+        const resource = await patchHal(commentUri, { content }, this.authProvider);
+        return mergeHal<Comment>(resource);
+    }
+
+    async deleteComment(commentUri: string): Promise<void> {
+        await deleteHal(commentUri, this.authProvider);
+    }
+
+    async createReport(payload: ReportPayload): Promise<Report> {
+        const resource = await postHal("/reports", payload, this.authProvider);
+        return mergeHal<Report>(resource);
     }
 }

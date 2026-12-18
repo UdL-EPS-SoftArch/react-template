@@ -93,6 +93,20 @@ When(/^I filter events by category "([^"]*)"$/, async function (category: string
   await this.page.getByRole('button', { name: 'Search events', exact: true }).click();
 });
 
+When(/^I filter events by subcategory "([^"]*)"$/, async function (subcategory: string) {
+  await this.page.selectOption('#event-subcategory', { label: subcategory });
+  await this.page.getByRole('button', { name: 'Search events', exact: true }).click();
+});
+
+When(/^I filter events by subcategory "([^"]*)" and category "([^"]*)"$/, async function (
+  subcategory: string,
+  category: string,
+) {
+  await this.page.selectOption('#event-category', { label: category });
+  await this.page.selectOption('#event-subcategory', { label: subcategory });
+  await this.page.getByRole('button', { name: 'Search events', exact: true }).click();
+});
+
 When(/^I search events for keyword "([^"]*)" and category "([^"]*)"$/, async function (
   keyword: string,
   category: string,
@@ -104,6 +118,15 @@ When(/^I search events for keyword "([^"]*)" and category "([^"]*)"$/, async fun
 
 Then(/^I should see the event "([^"]*)" in results$/, async function (title: string) {
   await expect(this.page.getByRole('link', { name: title, exact: true })).toBeVisible();
+});
+
+Then(/^the event result "([^"]*)" should show subcategory "([^"]*)"$/, async function (
+  title: string,
+  subcategory: string,
+) {
+  const eventLink = this.page.getByRole('link', { name: title, exact: true });
+  const eventCard = this.page.getByRole('listitem').filter({ has: eventLink });
+  await expect(eventCard.getByText(subcategory, { exact: true })).toBeVisible();
 });
 
 Then(/^I should not see the event "([^"]*)" in results$/, async function (title: string) {
@@ -124,8 +147,12 @@ Then(/^I should see the event address "([^"]*)"$/, async function (address: stri
   await expect(this.page.getByText(address, { exact: true })).toBeVisible();
 });
 
+Then(/^I should see the event subcategory "([^"]*)"$/, async function (subcategory: string) {
+  await expect(this.page.getByText(subcategory, { exact: true })).toBeVisible();
+});
+
 Then('I should see the empty event search message', async function () {
   await expect(
-    this.page.getByText('No events match your search. Try another keyword or category.', { exact: true }),
+    this.page.getByText('No events match your search. Try another keyword, category, or subcategory.', { exact: true }),
   ).toBeVisible();
 });

@@ -6,12 +6,15 @@ import { useEffect, useState } from "react";
 import { EventActionService } from "@/api/eventActionApi";
 import { HalError, isHalError } from "@/api/halClient";
 import CommentForm from "@/app/components/events/CommentForm";
+import CommentItem from "@/app/components/events/CommentItem";
 import DeleteEventButton from "@/app/components/events/DeleteEventButton";
 import JoinButton from "@/app/components/events/JoinButton";
+import ReportButton from "@/app/components/events/ReportButton";
 import { useAuth } from "@/app/components/authentication";
 import { clientAuthProvider } from "@/lib/authProvider";
 import type { Comment } from "@/types/comment";
 import type { Event } from "@/types/event";
+import type { Subcategory } from "@/types/subcategory";
 
 function eventErrorMessage(error: unknown): string {
     if (isHalError(error, 404)) return "This event could not be found.";
@@ -33,6 +36,8 @@ export default function EventDetailPage() {
 function EventDetailContent({ id }: { id: string }) {
     const { user } = useAuth();
     const [event, setEvent] = useState<Event | null>(null);
+    const [subcategory, setSubcategory] = useState<Subcategory | null>(null);
+    const [subcategoryError, setSubcategoryError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [eventError, setEventError] = useState<string | null>(null);
     const [comments, setComments] = useState<Comment[]>([]);
@@ -50,6 +55,19 @@ function EventDetailContent({ id }: { id: string }) {
                 if (!current) return;
                 setEvent(loadedEvent);
                 setLoading(false);
+
+                service.getEventSubcategory(loadedEvent)
+                    .then(loadedSubcategory => {
+                        if (current) setSubcategory(loadedSubcategory);
+                    })
+                    .catch(error => {
+                        if (!current) return;
+                        setSubcategoryError(
+                            error instanceof HalError
+                                ? `Could not load the event subcategory (HTTP ${error.status}).`
+                                : "Could not load the event subcategory.",
+                        );
+                    });
 
                 try {
                     const eventUri = loadedEvent.uri ?? `/events/${encodeURIComponent(id)}`;
@@ -154,6 +172,12 @@ function EventDetailContent({ id }: { id: string }) {
                             <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{estimatedCost}</dd>
                         </div>
                         <div>
+                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Subcategory</dt>
+                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100" role={subcategoryError ? "alert" : undefined}>
+                                {subcategory?.name ?? subcategoryError ?? "Loading subcategory..."}
+                            </dd>
+                        </div>
+                        <div>
                             <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Maximum participants</dt>
                             <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.maxParticipants}</dd>
                         </div>
@@ -173,7 +197,7 @@ function EventDetailContent({ id }: { id: string }) {
 
                 <section aria-labelledby="event-interactions" className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
                     <h2 id="event-interactions" className="text-lg font-semibold">Event interactions</h2>
-                    <div className="grid gap-6 sm:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-4">
                         <div className="space-y-2">
                             <h3 className="text-sm font-medium">Participation</h3>
                             <JoinButton event={event} user={user} />
@@ -202,6 +226,10 @@ function EventDetailContent({ id }: { id: string }) {
                                 </p>
                             )}
                         </div>
+                        <div className="space-y-2">
+                            <h3 className="text-sm font-medium">Report</h3>
+                            {event.uri && <ReportButton targetKind="event" targetUri={event.uri} />}
+                        </div>
                     </div>
                 </section>
 
@@ -216,17 +244,14 @@ function EventDetailContent({ id }: { id: string }) {
                     ) : (
                         <ul className="space-y-3">
                             {comments.map((comment, index) => (
-                                <li key={comment.uri ?? `${comment.created ?? "comment"}-${index}`} className="rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
-                                    <p className="whitespace-pre-wrap text-sm text-zinc-900 dark:text-zinc-100">{comment.content}</p>
-                                    {comment.created && (
-                                        <time dateTime={comment.created} className="mt-2 block text-xs text-zinc-500 dark:text-zinc-400">
-                                            {new Intl.DateTimeFormat("en-GB", {
-                                                dateStyle: "medium",
-                                                timeStyle: "short",
-                                                timeZone: "Europe/Madrid",
-                                            }).format(new Date(comment.created))}
-                                        </time>
-                                    )}
+                                <li key={comment.uri ?? `${comment.created ?? "comment"}-${index}`}>
+                                    <CommentItem
+                                        comment={comment}
+                                        onUpdated={updated => setComments(current =>
+                                            current.map(item => item.uri === updated.uri ? updated : item))}
+                                        onDeleted={commentUri => setComments(current =>
+                                            current.filter(item => item.uri !== commentUri))}
+                                    />
                                 </li>
                             ))}
                         </ul>
