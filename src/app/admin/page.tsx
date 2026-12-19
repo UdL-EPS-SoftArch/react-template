@@ -14,7 +14,7 @@ type Access =
     | { state: "loggedOut" }
     | { state: "forbidden" }
     | { state: "failed" }
-    | { state: "admin"; username: string };
+    | { state: "admin" };
 
 export default function AdminPage() {
     // The context user is also null while the session loads, so the page asks the API itself.
@@ -27,7 +27,7 @@ export default function AdminPage() {
             .then((me): Access => {
                 if (!me) return { state: "loggedOut" };
                 return me.authorities?.some(a => a.authority === "ROLE_ADMIN")
-                    ? { state: "admin", username: me.username }
+                    ? { state: "admin" }
                     : { state: "forbidden" };
             })
             .catch((error): Access => {
@@ -66,7 +66,7 @@ export default function AdminPage() {
                 {access.state === "admin" && (
                     <>
                         <ReportedContent />
-                        <UserModeration currentUsername={access.username} />
+                        <UserModeration />
                     </>
                 )}
             </div>
