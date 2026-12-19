@@ -179,6 +179,18 @@ Given('eleven running events exist for the pagination test', {timeout: 30000}, a
   }
 });
 
+Given('the demo user joins the eleven pagination events', {timeout: 30000}, async function () {
+  expect(pagingUris.size).toBe(11);
+  for (const uri of pagingUris) {
+    const response = await api(uri + '/participants', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/uri-list' },
+      body: '/users/demo',
+    });
+    expect(response.ok, `Could not join ${uri} (${response.status})`).toBeTruthy();
+  }
+});
+
 Then('I see page {int} of {int} with {int} event cards', async function (page: number, pages: number, count: number) {
   await expect(this.page.getByText(`Page ${page} of ${pages}`, {exact: true})).toBeVisible();
   await expect(this.page.locator('main li a[href^="/events/"]')).toHaveCount(count);

@@ -21,9 +21,10 @@ events, so it checks whether the lists reflect changes in participation.
 
 ## What went wrong and what changed
 
-- The participant finder returned HTTP 500. Joined now checks each event's
-  participant link in batches. This works with the existing API, but the
-  number of requests grows with the event list.
+- The participant finder originally returned HTTP 500. After
+  [API PR #21](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/21),
+  a local curl check returned HTTP 200. Joined now requests the user's events
+  once and paginates the returned list instead of checking every participant list.
 - The address for Pyrenees Cabin Weekend matched several bus stops. The map
   and directions now use the same coordinates for the meeting point at
   Lleida bus station. Other addresses still use the event's address text.
@@ -38,13 +39,20 @@ All 20 targeted Part A and event interaction scenarios passed locally
 passed after [PR #15](https://github.com/UdL-EPS-SoftArch/vibecheck-web/pull/15)
 merged, including the build, E2E tests and deployment.
 
+## Mobile review of [PR #18](https://github.com/UdL-EPS-SoftArch/vibecheck-web/pull/18)
+
+The redesign changed the event cards, filters, details and My Events layout.
+All 20 targeted scenarios (127 steps) passed on desktop and again in Chromium
+at 390 × 844. The map pin was visible and the pages fit the viewport.
+The signed-in navigation hid Profile until scrolled horizontally. For visitors,
+the header and filters pushed the first event card below the initial viewport.
+
 ## Next steps
 
 - After the production database rollout, verify with two accounts that a
   newly created event and its participants survive a backend restart.
   Check that the ten sample events appear only once.
-- Repeat discovery, map and My Events checks on a phone after the redesign.
-- Revisit the participant finder with the API team before the event list grows.
+- Make the mobile navigation easier to discover and shorten the filter area.
 
 ## AI use
 

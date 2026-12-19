@@ -13,6 +13,22 @@ Feature: Browse event pages, locations and personal events
     When I click the link "Previous"
     Then I see page 1 of 2 with 10 event cards
 
+  Scenario: Joined events stay ordered across pages
+    Given eleven running events exist for the pagination test
+    And the demo user joins the eleven pagination events
+    And I open the main page
+    When I click the button "Login"
+    And I enter "demo" and "password"
+    Then I should see the user page for "demo"
+    When I click the link "My Events"
+    Then I see page 1 of 2 with 10 event cards
+    And I should see the event "Part A Paging 11" in results
+    When I click the link "Next"
+    Then I see page 2 of 2 with 1 event cards
+    And I should see the event "Part A Paging 1" in results
+    When I click the link "Previous"
+    Then I see page 1 of 2 with 10 event cards
+
   Scenario: A visitor can open a map of the event address
     Given the Part A test events exist
     When I open the page of the event "Part A E2E: Erasmus Running Group"
