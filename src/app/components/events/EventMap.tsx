@@ -18,14 +18,14 @@ export default function EventMap({ address }: { address: string }) {
                         onClick={() => setVisible(!visible)}>
                     {visible ? "Hide map" : "Show map"}
                 </Button>
-                <a className="text-sm text-blue-600 underline dark:text-blue-400" target="_blank"
+                <a className="text-sm text-link" target="_blank"
                    rel="noopener noreferrer"
                    href={`https://www.google.com/maps/dir/?api=1&destination=${destination}`}>
                     Get directions
                 </a>
             </div>
             {visible && (
-                <iframe title="Event location" className="h-80 w-full rounded-xl border"
+                <iframe title="Event location" className="h-80 w-full rounded-xl border-2 border-ink"
                         referrerPolicy="no-referrer"
                         src={`https://www.google.com/maps?q=${destination}&output=embed`} />
             )}

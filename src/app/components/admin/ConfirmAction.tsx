@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorNote } from "@/app/components/ui-kit/states";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { adminErrorMessage } from "@/app/components/admin/adminErrors";
@@ -49,9 +50,9 @@ export default function ConfirmAction({ label, question, confirmLabel, destructi
                 </Button>
             ) : (
                 <div role="alertdialog" aria-labelledby={questionId}
-                     className="grid gap-3 wrap-anywhere rounded-md border border-zinc-300 p-4 dark:border-zinc-700">
+                     className="grid gap-3 wrap-anywhere rounded-lg border-2 border-ink bg-sun p-3 sm:p-4">
                     <p id={questionId} className="text-sm font-medium">{question}</p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <Button type="button" variant={variant} className="min-h-11" disabled={busy || disabled}
                                 onClick={confirm}>
                             {busy ? "Working…" : confirmLabel}
@@ -66,7 +67,7 @@ export default function ConfirmAction({ label, question, confirmLabel, destructi
                     </div>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {error && <ErrorNote>{error}</ErrorNote>}
         </div>
     );
 }

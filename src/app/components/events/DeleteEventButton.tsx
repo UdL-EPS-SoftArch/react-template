@@ -50,11 +50,11 @@ export default function DeleteEventButton({ event }: Props) {
                     Delete event
                 </Button>
             ) : (
-                <div role="alertdialog" aria-labelledby="delete-title" className="grid gap-3 rounded-md border border-red-300 p-4">
+                <div role="alertdialog" aria-labelledby="delete-title" className="grid gap-3 rounded-lg border-2 border-destructive bg-card p-4">
                     <p id="delete-title" className="text-sm font-medium">
                         Delete &ldquo;{event.title}&rdquo;? This cannot be undone.
                     </p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <Button type="button" variant="destructive" className="min-h-11"
                                 disabled={deleting} onClick={confirmDelete}>
                             {deleting ? "Deleting…" : "Yes, delete"}
@@ -66,7 +66,7 @@ export default function DeleteEventButton({ event }: Props) {
                     </div>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </div>
     );
 }

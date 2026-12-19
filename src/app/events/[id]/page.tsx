@@ -16,6 +16,11 @@ import { clientAuthProvider } from "@/lib/authProvider";
 import type { Comment } from "@/types/comment";
 import type { Event } from "@/types/event";
 import type { Subcategory } from "@/types/subcategory";
+import { Button } from "@/components/ui/button";
+import { categoryTone, chipClass, DateStamp } from "@/app/components/ui-kit/eventVisuals";
+import { PageShell } from "@/app/components/ui-kit/shell";
+import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
+import { cn } from "@/lib/utils";
 
 function eventErrorMessage(error: unknown): string {
     if (isHalError(error, 404)) return "This event could not be found.";
@@ -111,21 +116,22 @@ function EventDetailContent({ id }: { id: string }) {
     }, [event, id, user]);
 
     if (loading) {
-        return <p role="status" className="p-8 text-sm text-zinc-600 dark:text-zinc-300">Loading event details...</p>;
+        return (
+            <PageShell>
+                <LoadingNote>Loading event details...</LoadingNote>
+                <div aria-hidden="true" className="surface h-64 animate-pulse" />
+            </PageShell>
+        );
     }
 
     if (eventError || !event) {
         return (
-            <main className="min-h-screen bg-zinc-50 px-4 py-8 font-sans dark:bg-black">
-                <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-                    <Link href="/events" className="w-fit text-sm text-blue-700 hover:underline dark:text-blue-400">
-                        Back to events
-                    </Link>
-                    <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
-                        {eventError ?? "An unexpected error occurred while loading this event."}
-                    </p>
-                </div>
-            </main>
+            <PageShell width="medium">
+                <Link href="/events" className="text-link w-fit text-sm">
+                    Back to events
+                </Link>
+                <ErrorNote>{eventError ?? "An unexpected error occurred while loading this event."}</ErrorNote>
+            </PageShell>
         );
     }
 
@@ -145,106 +151,104 @@ function EventDetailContent({ id }: { id: string }) {
     );
     const showCreatorError = !!user && creatorError?.eventUri === eventUri && creatorError.username === user.username;
 
-    return (
-        <main className="min-h-screen bg-zinc-50 px-4 py-8 font-sans dark:bg-black">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-                <Link href="/events" className="w-fit text-sm text-blue-700 hover:underline dark:text-blue-400">
-                    Back to events
-                </Link>
-                <h1 className="text-3xl font-semibold text-zinc-950 dark:text-zinc-50">Event details</h1>
+    const tone = subcategory ? categoryTone(subcategory.name) : "bg-secondary";
 
-                <article className="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-                    <header className="space-y-3">
-                        <h2 className="text-2xl font-semibold text-zinc-950 dark:text-zinc-50">{event.title}</h2>
-                        <p className="text-zinc-700 dark:text-zinc-300">{event.description}</p>
+    return (
+        <PageShell>
+            <Link href="/events" className="text-link w-fit text-sm">
+                Back to events
+            </Link>
+
+            <div className="grid items-start gap-6 wrap-anywhere lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+                <article className="surface overflow-hidden">
+                    <header className={cn("flex flex-col gap-4 border-b-2 border-ink p-6 sm:flex-row sm:items-start sm:p-8", tone)}>
+                        <DateStamp dateTime={event.dateTime} />
+                        <div className="grid min-w-0 gap-2">
+                            <h1 className="eyebrow font-sans">Event details</h1>
+                            <h2 className="text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">{event.title}</h2>
+                        </div>
                     </header>
 
-                    <dl className="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Date and time</dt>
-                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{dateTime}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Address</dt>
-                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.address}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Estimated cost</dt>
-                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{estimatedCost}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Subcategory</dt>
-                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100" role={subcategoryError ? "alert" : undefined}>
-                                {subcategory?.name ?? subcategoryError ?? "Loading subcategory..."}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Maximum participants</dt>
-                            <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.maxParticipants}</dd>
-                        </div>
-                        {event.created && (
+                    <div className="grid gap-6 p-6 sm:p-8">
+                        <p className="text-lg leading-8 whitespace-pre-line">{event.description}</p>
+
+                        <dl className="perforated grid gap-5 pt-6 sm:grid-cols-2">
                             <div>
-                                <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Created</dt>
-                                <dd className="mt-1 text-zinc-900 dark:text-zinc-100">
-                                    {new Intl.DateTimeFormat("en-GB", {
-                                        dateStyle: "long",
-                                        timeZone: "Europe/Madrid",
-                                    }).format(new Date(event.created))}
+                                <dt className="eyebrow text-muted-foreground">Date and time</dt>
+                                <dd className="mt-1 font-bold">{dateTime}</dd>
+                            </div>
+                            <div>
+                                <dt className="eyebrow text-muted-foreground">Address</dt>
+                                <dd className="mt-1 font-bold">{event.address}</dd>
+                            </div>
+                            <div>
+                                <dt className="eyebrow text-muted-foreground">Estimated cost</dt>
+                                <dd className="mt-1 font-bold">{estimatedCost}</dd>
+                            </div>
+                            <div>
+                                <dt className="eyebrow text-muted-foreground">Subcategory</dt>
+                                <dd className="mt-1" role={subcategoryError ? "alert" : undefined}>
+                                    <span className={cn(chipClass, tone)}>
+                                        {subcategory?.name ?? subcategoryError ?? "Loading subcategory..."}
+                                    </span>
                                 </dd>
                             </div>
-                        )}
-                    </dl>
-                    <EventMap key={event.address} address={event.address} />
+                            <div>
+                                <dt className="eyebrow text-muted-foreground">Maximum participants</dt>
+                                <dd className="mt-1 font-bold">{event.maxParticipants}</dd>
+                            </div>
+                            {event.created && (
+                                <div>
+                                    <dt className="eyebrow text-muted-foreground">Created</dt>
+                                    <dd className="mt-1 font-bold">
+                                        {new Intl.DateTimeFormat("en-GB", {
+                                            dateStyle: "long",
+                                            timeZone: "Europe/Madrid",
+                                        }).format(new Date(event.created))}
+                                    </dd>
+                                </div>
+                            )}
+                        </dl>
+                        <EventMap key={event.address} address={event.address} />
+                    </div>
                 </article>
 
-                <section aria-labelledby="event-interactions" className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-                    <h2 id="event-interactions" className="text-lg font-semibold">Event interactions</h2>
-                    <div className="grid gap-6 sm:grid-cols-4">
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-medium">Participation</h3>
-                            <JoinButton event={event} user={user} />
-                        </div>
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-medium">Comments</h3>
-                            <CommentForm
-                                eventUri={eventUri}
-                                onPosted={comment => setComments(current => [...current, comment])}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-medium">Manage event</h3>
-                            {canEdit && (
-                                <Link
-                                    href={`/events/${encodeURIComponent(id)}/edit`}
-                                    className="text-sm text-blue-700 underline hover:text-blue-900 dark:text-blue-400"
-                                >
-                                    Edit event
-                                </Link>
-                            )}
-                            <DeleteEventButton event={event} />
-                            {showCreatorError && (
-                                <p role="alert" className="text-sm text-red-600">
-                                    Could not verify the event creator; editing is unavailable.
-                                </p>
-                            )}
-                        </div>
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-medium">Report</h3>
-                            {event.uri && <ReportButton targetKind="event" targetUri={event.uri} />}
-                        </div>
+                <section aria-labelledby="event-interactions"
+                         className="surface grid gap-5 p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                    <h2 id="event-interactions" className="text-2xl font-extrabold">Event interactions</h2>
+                    <div className="grid gap-2">
+                        <h3 className="eyebrow">Participation</h3>
+                        <JoinButton event={event} user={user} />
+                    </div>
+                    {/* Hidden when neither control renders, so no empty heading is left behind. */}
+                    <div className="perforated grid gap-3 pt-5 has-[>h3:only-child]:hidden">
+                        <h3 className="eyebrow">Manage event</h3>
+                        {canEdit && (
+                            <Button variant="outline" asChild>
+                                <Link href={`/events/${encodeURIComponent(id)}/edit`}>Edit event</Link>
+                            </Button>
+                        )}
+                        <DeleteEventButton event={event} />
+                        {showCreatorError && (
+                            <ErrorNote>Could not verify the event creator; editing is unavailable.</ErrorNote>
+                        )}
+                    </div>
+                    <div className="perforated grid gap-2 pt-5">
+                        <h3 className="eyebrow">Report</h3>
+                        {event.uri && <ReportButton targetKind="event" targetUri={event.uri} />}
                     </div>
                 </section>
 
-                <section aria-labelledby="event-comments" className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-                    <h2 id="event-comments" className="text-lg font-semibold">Comments</h2>
+                <section aria-labelledby="event-comments" className="surface grid gap-5 p-6 sm:p-8">
+                    <h2 id="event-comments" className="text-2xl font-extrabold">Comments</h2>
                     {commentsLoading ? (
-                        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">Loading comments...</p>
+                        <LoadingNote>Loading comments...</LoadingNote>
                     ) : commentsError ? (
-                        <p role="alert" className="text-sm text-red-600">{commentsError}</p>
+                        <ErrorNote>{commentsError}</ErrorNote>
                     ) : comments.length === 0 ? (
-                        <p className="text-sm text-zinc-600 dark:text-zinc-300">No comments yet.</p>
+                        <EmptyState>No comments yet.</EmptyState>
                     ) : (
-                        <ul className="space-y-3">
+                        <ul className="grid gap-3">
                             {comments.map((comment, index) => (
                                 <li key={comment.uri ?? `${comment.created ?? "comment"}-${index}`}>
                                     <CommentItem
@@ -258,8 +262,12 @@ function EventDetailContent({ id }: { id: string }) {
                             ))}
                         </ul>
                     )}
+                    <CommentForm
+                        eventUri={eventUri}
+                        onPosted={comment => setComments(current => [...current, comment])}
+                    />
                 </section>
             </div>
-        </main>
+        </PageShell>
     );
 }

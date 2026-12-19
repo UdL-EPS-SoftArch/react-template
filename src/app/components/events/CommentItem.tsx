@@ -132,7 +132,7 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
     }
 
     return (
-        <article className="space-y-3 rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
+        <article className="space-y-3 rounded-lg border-2 border-ink bg-paper p-4">
             {editing ? (
                 <form onSubmit={handleSubmit(saveComment)} className="grid gap-2" noValidate>
                     <Label htmlFor={editorId}>Edit your comment</Label>
@@ -145,7 +145,7 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
                         })}
                     />
                     {errors.content && (
-                        <p id={`${editorId}-error`} role="alert" className="text-sm text-red-600">
+                        <p id={`${editorId}-error`} role="alert" className="text-sm font-semibold text-destructive">
                             {errors.content.message}
                         </p>
                     )}
@@ -168,13 +168,13 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
                     </div>
                 </form>
             ) : (
-                <p className="whitespace-pre-wrap text-sm text-zinc-900 dark:text-zinc-100">
+                <p className="whitespace-pre-wrap text-sm wrap-anywhere">
                     {comment.content}
                 </p>
             )}
 
             {comment.created && (
-                <time dateTime={comment.created} className="block text-xs text-zinc-500 dark:text-zinc-400">
+                <time dateTime={comment.created} className="block text-xs text-muted-foreground">
                     {new Intl.DateTimeFormat("en-GB", {
                         dateStyle: "medium",
                         timeStyle: "short",
@@ -204,27 +204,27 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
                     </>
                 )}
                 {user && checkingAuthor && (
-                    <p role="status" className="text-xs text-zinc-500">Checking comment permissions…</p>
+                    <p role="status" className="text-xs text-muted-foreground">Checking comment permissions…</p>
                 )}
             </div>
 
             {user && authorError && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm font-semibold text-destructive">
                     Could not verify comment ownership; editing and deleting are unavailable.
                 </p>
             )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
 
             {confirmingDelete && (
                 <div
                     role="alertdialog"
                     aria-labelledby={`${dialogId}-title`}
-                    className="grid gap-3 rounded-md border border-red-300 p-4 dark:border-red-900"
+                    className="grid gap-3 rounded-lg border-2 border-destructive bg-card p-4"
                 >
                     <p id={`${dialogId}-title`} className="text-sm">
                         Delete this comment? This cannot be undone.
                     </p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <Button
                             type="button"
                             variant="destructive"

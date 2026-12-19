@@ -12,6 +12,7 @@ import { localInputToIso } from "@/lib/dateUtils";
 import { clientAuthProvider } from "@/lib/authProvider";
 import type { Subcategory } from "@/types/subcategory";
 import type { EventFormValues } from "@/types/eventForm";
+import { ErrorNote } from "@/app/components/ui-kit/states";
 
 type Props = {
     /** Pre-filled values (used by the edit form). */
@@ -21,10 +22,6 @@ type Props = {
     /** Throw to show an error; resolve to signal success. */
     onSubmit: (values: EventFormValues) => Promise<void>;
 };
-
-const selectClass =
-    "h-10 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none " +
-    "focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 function validateFutureDate(value: string, unchangedValue?: string): string | true {
     // The API only requires a future date when the date is changed.
@@ -38,7 +35,7 @@ function validateFutureDate(value: string, unchangedValue?: string): string | tr
 
 function FieldError({ id, message }: { id: string; message?: string }) {
     if (!message) return null;
-    return <p id={id} role="alert" className="text-sm text-red-600 mt-1">{message}</p>;
+    return <p id={id} role="alert" className="mt-1 text-sm font-semibold text-destructive">{message}</p>;
 }
 
 export function errorMessageFor(error: unknown): string {
@@ -80,8 +77,8 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
     }
 
     return (
-        <form onSubmit={handleSubmit(submit)} className="grid w-full gap-4" noValidate>
-            {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
+        <form onSubmit={handleSubmit(submit)} className="grid w-full gap-5" noValidate>
+            {formError && <ErrorNote>{formError}</ErrorNote>}
 
             <div>
                 <Label htmlFor="title">Title</Label>
@@ -143,16 +140,16 @@ export default function EventForm({ defaultValues, submitLabel, submittingLabel,
 
             <div>
                 <Label htmlFor="subcategory">Subcategory</Label>
-                <select id="subcategory" className={selectClass} aria-describedby="subcategory-error"
+                <select id="subcategory" className="field" aria-describedby="subcategory-error"
                         {...register("subcategory", { required: "Choose a subcategory" })}>
                     <option value="">Select a subcategory…</option>
                     {subcategories.map(s => <option key={s.uri} value={s.uri}>{s.name}</option>)}
                 </select>
-                {loadError && <p role="alert" className="text-sm text-red-600 mt-1">Could not load subcategories.</p>}
+                {loadError && <p role="alert" className="mt-1 text-sm font-semibold text-destructive">Could not load subcategories.</p>}
                 <FieldError id="subcategory-error" message={errors.subcategory?.message} />
             </div>
 
-            <Button type="submit" className="mt-2 min-h-11" disabled={isSubmitting || subcategories.length === 0}>
+            <Button type="submit" size="lg" className="mt-2" disabled={isSubmitting || subcategories.length === 0}>
                 {isSubmitting ? submittingLabel : submitLabel}
             </Button>
         </form>

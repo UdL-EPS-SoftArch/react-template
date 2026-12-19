@@ -34,10 +34,10 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
 
     if (!user) {
         return (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/login" className="text-blue-600 underline">Log in</Link>
+            <p className="text-sm text-muted-foreground">
+                <Link href="/login" className="text-link">Log in</Link>
                 {" or "}
-                <Link href="/users/register" className="text-blue-600 underline">register</Link>
+                <Link href="/users/register" className="text-link">register</Link>
                 {` to report this ${targetKind}.`}
             </p>
         );
@@ -63,7 +63,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
 
     if (submitted) {
         return (
-            <p role="status" aria-live="polite" className="text-sm text-green-700 dark:text-green-400">
+            <p role="status" aria-live="polite" className="text-sm font-bold text-success">
                 Your {targetKind} report has been submitted.
             </p>
         );
@@ -75,7 +75,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                 <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 w-fit"
+                    className="w-fit"
                     onClick={() => {
                         setError(null);
                         setConfirming(true);
@@ -87,7 +87,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                 <div
                     role="alertdialog"
                     aria-labelledby={`${dialogId}-title`}
-                    className="grid gap-3 rounded-md border border-amber-300 p-4 dark:border-amber-800"
+                    className="grid gap-3 rounded-lg border-2 border-ink bg-sun p-4"
                 >
                     <p id={`${dialogId}-title`} className="text-sm">
                         Submit a report for this {targetKind}?
@@ -113,7 +113,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                     </div>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </div>
     );
 }

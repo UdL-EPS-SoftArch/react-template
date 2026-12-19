@@ -35,8 +35,8 @@ export default function CommentForm({ eventUri, onPosted }: Props) {
 
     if (!user) {
         return (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/login" className="text-blue-600 underline">Log in</Link> to write a comment.
+            <p className="text-sm text-muted-foreground">
+                <Link href="/login" className="text-link">Log in</Link> to write a comment.
             </p>
         );
     }
@@ -58,9 +58,9 @@ export default function CommentForm({ eventUri, onPosted }: Props) {
             <Label htmlFor="comment-content">Add a comment</Label>
             <Textarea id="comment-content" rows={3} aria-describedby="comment-error"
                       {...register("content", { validate: v => !!v.trim() || "Write something before posting" })} />
-            {errors.content && <p id="comment-error" role="alert" className="text-sm text-red-600">{errors.content.message}</p>}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            <Button type="submit" className="min-h-11 w-fit" disabled={isSubmitting}>
+            {errors.content && <p id="comment-error" role="alert" className="text-sm font-semibold text-destructive">{errors.content.message}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+            <Button type="submit" className="w-fit" disabled={isSubmitting}>
                 {isSubmitting ? "Posting…" : "Post comment"}
             </Button>
         </form>

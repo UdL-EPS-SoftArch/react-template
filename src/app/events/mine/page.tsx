@@ -4,6 +4,8 @@ import { EventDiscoveryService, pageNumber, type EventPage } from "@/api/eventDi
 import { isHalError } from "@/api/halClient";
 import { serverAuthProvider } from "@/lib/authProvider";
 import { EventList, EventPagination } from "../EventList";
+import { PageHeader, PageShell } from "@/app/components/ui-kit/shell";
+import { EmptyState, ErrorNote } from "@/app/components/ui-kit/states";
 
 type Props = { searchParams: Promise<{ view?: string; page?: string | string[] }> };
 
@@ -22,37 +24,35 @@ export default async function MyEvents({ searchParams }: Props) {
     }
 
     return (
-        <main className="min-h-screen bg-zinc-50 px-4 py-10 dark:bg-black">
-            <div className="mx-auto flex max-w-5xl flex-col gap-6">
-                <h1 className="text-3xl font-semibold">My Events</h1>
-                {failed ? (
-                    <p role="alert">Could not load your events. Please try again.</p>
-                ) : !result ? (
-                    <p><Link className="underline" href="/login">Log in</Link> to see your events.</p>
-                ) : (
-                    <>
-                        <nav aria-label="My event lists" className="flex gap-6 border-b">
-                            {(["joined", "created"] as const).map(tab => (
-                                <Link key={tab} href={tab === "joined" ? "/events/mine" : "/events/mine?view=created"}
-                                      prefetch={false} aria-current={tab === view ? "page" : undefined}
-                                      className="py-3 font-medium aria-[current=page]:border-b-2 aria-[current=page]:text-blue-600">
-                                    {tab === "joined" ? "Joined" : "Created"}
-                                </Link>
-                            ))}
-                        </nav>
-                        {result.total > 0 ? (
-                            <>
-                                <EventList events={result.entries} />
-                                <EventPagination result={result} path="/events/mine" filters={{ view }} />
-                            </>
-                        ) : view === "created" ? (
-                            <p>You haven’t created any events yet. <Link className="underline" href="/events/new">Create an event</Link></p>
-                        ) : (
-                            <p>You haven’t joined any events yet. <Link className="underline" href="/events">Explore events</Link></p>
-                        )}
-                    </>
-                )}
-            </div>
-        </main>
+        <PageShell>
+            <PageHeader eyebrow="Your plans" title="My Events" />
+            {failed ? (
+                <ErrorNote>Could not load your events. Please try again.</ErrorNote>
+            ) : !result ? (
+                <EmptyState><Link className="text-link" href="/login">Log in</Link> to see your events.</EmptyState>
+            ) : (
+                <>
+                    <nav aria-label="My event lists" className="flex w-fit gap-1 rounded-full border-2 border-ink bg-card p-1">
+                        {(["joined", "created"] as const).map(tab => (
+                            <Link key={tab} href={tab === "joined" ? "/events/mine" : "/events/mine?view=created"}
+                                  prefetch={false} aria-current={tab === view ? "page" : undefined}
+                                  className="inline-flex min-h-11 items-center rounded-full px-6 font-bold transition-colors hover:bg-lime aria-[current=page]:bg-ink aria-[current=page]:text-paper">
+                                {tab === "joined" ? "Joined" : "Created"}
+                            </Link>
+                        ))}
+                    </nav>
+                    {result.total > 0 ? (
+                        <>
+                            <EventList events={result.entries} />
+                            <EventPagination result={result} path="/events/mine" filters={{ view }} />
+                        </>
+                    ) : view === "created" ? (
+                        <EmptyState>You haven’t created any events yet. <Link className="text-link" href="/events/new">Create an event</Link></EmptyState>
+                    ) : (
+                        <EmptyState>You haven’t joined any events yet. <Link className="text-link" href="/events">Explore events</Link></EmptyState>
+                    )}
+                </>
+            )}
+        </PageShell>
     );
 }

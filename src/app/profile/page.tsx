@@ -12,6 +12,8 @@ import { detailProperties, isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
 import { setSessionCookie, useAuth } from "@/app/components/authentication";
 import { User } from "@/types/user";
+import { PageShell } from "@/app/components/ui-kit/shell";
+import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 
 type FormValues = {
     fullName: string;
@@ -28,8 +30,6 @@ const FIELD_ERRORS: Record<Field, string> = {
     email: "Enter a valid email address.",
     password: "Password must be at least 8 characters.",
 };
-
-const inputClass = "h-11";
 
 export default function ProfilePage() {
     const { setUser } = useAuth();
@@ -109,40 +109,42 @@ export default function ProfilePage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-                <p>Loading...</p>
-            </div>
+            <PageShell width="narrow">
+                <LoadingNote>Loading...</LoadingNote>
+            </PageShell>
         );
     }
 
     if (!user) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-50 font-sans dark:bg-black">
-                <p>{loadError ?? "Log in to see your profile."}</p>
-                <Link href="/login" className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded hover:bg-blue-700">
-                    Login
-                </Link>
-            </div>
+            <PageShell width="narrow">
+                <EmptyState>{loadError ?? "Log in to see your profile."}</EmptyState>
+                <Button asChild className="self-center">
+                    <Link href="/login">Login</Link>
+                </Button>
+            </PageShell>
         );
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-16 px-16 bg-white dark:bg-black sm:items-start">
-                <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
-                    <Card className="w-full max-w-md">
-                        <CardHeader>
+        <PageShell width="narrow">
+                    <Card className="w-full">
+                        <CardHeader className="justify-items-start">
+                            <span aria-hidden="true"
+                                  className="grid size-16 -rotate-3 place-items-center rounded-xl border-2 border-ink bg-bubblegum font-display text-3xl font-extrabold uppercase shadow-hard-sm">
+                                {user.username.charAt(0)}
+                            </span>
                             <CardTitle>
-                                <h1 className="text-2xl font-semibold leading-none">Your profile</h1>
+                                <h1 className="text-3xl font-extrabold">Your profile</h1>
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {formError && (
-                                    <p role="alert" className="text-sm text-red-600">{formError}</p>
+                                    <ErrorNote>{formError}</ErrorNote>
                                 )}
                                 {saved && (
-                                    <p role="status" className="text-sm text-green-700">Profile saved.</p>
+                                    <p role="status" className="rounded-lg border-2 border-ink bg-mint px-3 py-2 text-sm font-bold">Profile saved.</p>
                                 )}
 
                                 <div>
@@ -152,9 +154,8 @@ export default function ProfilePage() {
                                         value={user.username}
                                         disabled
                                         readOnly
-                                        className={inputClass}
                                     />
-                                    <p className="text-sm text-gray-600 mt-1">Username cannot be changed.</p>
+                                    <p className="mt-1 text-sm text-muted-foreground">Username cannot be changed.</p>
                                 </div>
 
                                 <div>
@@ -162,7 +163,6 @@ export default function ProfilePage() {
                                     <Input
                                         id="fullName"
                                         autoComplete="name"
-                                        className={inputClass}
                                         aria-invalid={errors.fullName ? true : undefined}
                                         {...register("fullName", {
                                             required: "Full name is required.",
@@ -170,7 +170,7 @@ export default function ProfilePage() {
                                         })}
                                     />
                                     {errors.fullName && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.fullName.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.fullName.message}</p>
                                     )}
                                 </div>
 
@@ -180,7 +180,6 @@ export default function ProfilePage() {
                                         id="email"
                                         type="email"
                                         autoComplete="email"
-                                        className={inputClass}
                                         aria-invalid={errors.email ? true : undefined}
                                         {...register("email", {
                                             required: "Email is required.",
@@ -191,7 +190,7 @@ export default function ProfilePage() {
                                         })}
                                     />
                                     {errors.email && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.email.message}</p>
                                     )}
                                 </div>
 
@@ -201,7 +200,6 @@ export default function ProfilePage() {
                                         id="password"
                                         type="password"
                                         autoComplete="new-password"
-                                        className={inputClass}
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", {
                                             validate: (value) =>
@@ -209,24 +207,22 @@ export default function ProfilePage() {
                                             maxLength: { value: 256, message: "Password must be 256 characters or fewer." },
                                         })}
                                     />
-                                    <p className="text-sm text-gray-600 mt-1">Leave empty to keep your current password.</p>
+                                    <p className="mt-1 text-sm text-muted-foreground">Leave empty to keep your current password.</p>
                                     {errors.password && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.password.message}</p>
                                     )}
                                 </div>
 
-                                <Button type="submit" className="mt-2 h-11 w-full" disabled={isSubmitting}>
+                                <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
                                     {isSubmitting ? "Saving..." : "Save changes"}
                                 </Button>
 
-                                <Link href={`/users/${user.username}`} className="text-sm text-blue-600 underline min-h-11 inline-flex items-center">
+                                <Link href={`/users/${user.username}`} className="text-link inline-flex min-h-11 items-center text-sm">
                                     View public profile
                                 </Link>
                             </form>
                         </CardContent>
                     </Card>
-                </div>
-            </main>
-        </div>
+        </PageShell>
     );
 }

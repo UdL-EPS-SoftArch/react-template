@@ -11,6 +11,8 @@ import { User } from "@/types/user";
 import { UsersService } from "@/api/userApi";
 import { detailProperties, isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
+import { AuthLayout } from "@/app/components/ui-kit/auth";
+import { ErrorNote } from "@/app/components/ui-kit/states";
 
 type FormValues = {
     username: string;
@@ -35,8 +37,6 @@ const FIELD_ERRORS: Record<Field, string> = {
 function fieldsFromDetail(detail?: string): Field[] {
     return detailProperties(detail).filter((prop): prop is Field => FIELDS.includes(prop as Field));
 }
-
-const inputClass = "h-11";
 
 export default function RegistrationPage() {
     const router = useRouter();
@@ -79,17 +79,17 @@ export default function RegistrationPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-16 px-16 bg-white dark:bg-black sm:items-start">
-                <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
-                    <Card className="w-full max-w-md">
+        <AuthLayout headline="Come for the event. Stay for the people.">
+                    <Card className="w-full">
                         <CardHeader>
-                            <CardTitle>Create an account</CardTitle>
+                            <CardTitle>
+                                <h1 className="text-3xl font-extrabold">Create an account</h1>
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {formError && (
-                                    <p role="alert" className="text-sm text-red-600">{formError}</p>
+                                    <ErrorNote>{formError}</ErrorNote>
                                 )}
 
                                 <div>
@@ -97,12 +97,11 @@ export default function RegistrationPage() {
                                     <Input
                                         id="username"
                                         autoComplete="username"
-                                        className={inputClass}
                                         aria-invalid={errors.username ? true : undefined}
                                         {...register("username", { required: "Username is required." })}
                                     />
                                     {errors.username && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.username.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.username.message}</p>
                                     )}
                                 </div>
 
@@ -111,7 +110,6 @@ export default function RegistrationPage() {
                                     <Input
                                         id="fullName"
                                         autoComplete="name"
-                                        className={inputClass}
                                         aria-invalid={errors.fullName ? true : undefined}
                                         {...register("fullName", {
                                             required: "Full name is required.",
@@ -119,7 +117,7 @@ export default function RegistrationPage() {
                                         })}
                                     />
                                     {errors.fullName && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.fullName.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.fullName.message}</p>
                                     )}
                                 </div>
 
@@ -129,7 +127,6 @@ export default function RegistrationPage() {
                                         id="email"
                                         type="email"
                                         autoComplete="email"
-                                        className={inputClass}
                                         aria-invalid={errors.email ? true : undefined}
                                         {...register("email", {
                                             required: "Email is required.",
@@ -140,7 +137,7 @@ export default function RegistrationPage() {
                                         })}
                                     />
                                     {errors.email && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.email.message}</p>
                                     )}
                                 </div>
 
@@ -150,7 +147,6 @@ export default function RegistrationPage() {
                                         id="password"
                                         type="password"
                                         autoComplete="new-password"
-                                        className={inputClass}
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", {
                                             required: "Password is required.",
@@ -159,18 +155,16 @@ export default function RegistrationPage() {
                                         })}
                                     />
                                     {errors.password && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.password.message}</p>
                                     )}
                                 </div>
 
-                                <Button type="submit" className="mt-2 h-11 w-full" disabled={isSubmitting}>
+                                <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
                                     {isSubmitting ? "Creating account..." : "Create account"}
                                 </Button>
                             </form>
                         </CardContent>
                     </Card>
-                </div>
-            </main>
-        </div>
+        </AuthLayout>
     );
 }

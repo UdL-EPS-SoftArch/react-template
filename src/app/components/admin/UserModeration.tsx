@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,20 +49,20 @@ export default function UserModeration() {
     }
 
     return (
-        <section aria-labelledby="user-moderation" className="grid gap-4">
-            <h2 id="user-moderation" className="text-lg font-semibold">Users</h2>
+        <section aria-labelledby="user-moderation" className="surface grid gap-4 p-3 sm:p-6">
+            <h2 id="user-moderation" className="text-2xl font-extrabold">Users</h2>
             <form role="search" aria-label="Search users" onSubmit={submit}
                   className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end">
                 <div className="grid gap-2">
                     <Label htmlFor="user-search">Username</Label>
-                    <Input id="user-search" type="search" autoComplete="off" className="h-11" value={filter.text}
+                    <Input id="user-search" type="search" autoComplete="off" value={filter.text}
                            onChange={e => setFilter({ ...filter, text: e.target.value })} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="user-status">Status</Label>
                     <select id="user-status" value={filter.status}
                             onChange={e => setFilter({ ...filter, status: e.target.value as UserFilter["status"] })}
-                            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                            className="field">
                         <option value="all">All</option>
                         <option value="active">Active</option>
                         <option value="suspended">Suspended</option>
@@ -75,21 +76,21 @@ export default function UserModeration() {
                     )}
                 </div>
             </form>
-            <p role="status" className="wrap-anywhere text-sm text-green-700 empty:sr-only dark:text-green-400">
+            <p role="status" className="wrap-anywhere text-sm font-bold text-success empty:sr-only">
                 {message}
             </p>
             {error ? (
                 <div className="grid justify-items-start gap-2">
-                    <p role="alert" className="text-sm text-red-600">{error}</p>
+                    <ErrorNote>{error}</ErrorNote>
                     <Button type="button" variant="outline" className="min-h-11" disabled={loading}
                             onClick={reload}>Try again</Button>
                 </div>
             ) : !page ? (
-                <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">Loading users…</p>
+                <LoadingNote>Loading users…</LoadingNote>
             ) : page.items.length === 0 ? (
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <EmptyState>
                     {filtered ? "No users match your search." : "There are no users to moderate."}
-                </p>
+                </EmptyState>
             ) : (
                 <>
                     <ul aria-busy={loading} className="grid gap-3 aria-busy:opacity-60">
@@ -110,7 +111,7 @@ function UserItem({ user, onSetSuspended }: ItemProps) {
     const { username, admin, suspended } = user;
     return (
         <li aria-label={`User ${username}`}
-            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border-2 border-ink bg-paper p-3 sm:p-4">
             <div className="grid gap-1">
                 <p className="break-all font-medium">{username}</p>
                 <div className="flex flex-wrap gap-2">

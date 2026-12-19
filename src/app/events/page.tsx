@@ -1,4 +1,6 @@
-import { EventList, EventPagination } from "./EventList";
+import { EventList, EventListSkeleton, EventPagination } from "./EventList";
+import { PageHeader, PageShell } from "@/app/components/ui-kit/shell";
+import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 import { Suspense } from "react";
 import { getHal, HalError, isHalError, mergeHalArray } from "@/api/halClient";
 import { serverAuthProvider } from "@/lib/authProvider";
@@ -18,25 +20,21 @@ type EventsPageProps = {
 
 export default function EventsPage({ searchParams }: EventsPageProps) {
     return (
-        <main className="min-h-screen bg-zinc-50 px-4 py-10 font-sans dark:bg-black">
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-                <header className="space-y-2">
-                    <h1 className="text-3xl font-semibold text-zinc-950 dark:text-zinc-50">Explore events</h1>
-                    <p className="text-zinc-600 dark:text-zinc-400">
-                        Discover activities around Lleida and plan trips to other destinations with fellow students.
-                    </p>
-                </header>
-                <Suspense
-                    fallback={
-                        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">
-                            Loading event filters and results...
-                        </p>
-                    }
-                >
-                    <EventExplorer searchParams={searchParams} />
-                </Suspense>
-            </div>
-        </main>
+        <PageShell>
+            <PageHeader eyebrow="What's on" title="Explore events">
+                Discover activities around Lleida and plan trips to other destinations with fellow students.
+            </PageHeader>
+            <Suspense
+                fallback={
+                    <div className="grid gap-5">
+                        <LoadingNote>Loading event filters and results...</LoadingNote>
+                        <EventListSkeleton />
+                    </div>
+                }
+            >
+                <EventExplorer searchParams={searchParams} />
+            </Suspense>
+        </PageShell>
     );
 }
 
@@ -96,11 +94,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     }
 
     if (errorMessage) {
-        return (
-            <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
-                {errorMessage}
-            </p>
-        );
+        return <ErrorNote>{errorMessage}</ErrorNote>;
     }
 
     if (invalidCategory) {
@@ -112,7 +106,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                     subcategories={subcategories}
                     keyword={keyword}
                 />
-                <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                <p role="alert" className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
                     That category is not available. Choose a category from the list and search again.
                 </p>
             </>
@@ -129,7 +123,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                     keyword={keyword}
                     selectedCategory={selectedCategory?.name ?? ""}
                 />
-                <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                <p role="alert" className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
                     That subcategory is not available for the selected category. Choose a subcategory from the list and search again.
                 </p>
             </>
@@ -146,7 +140,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                 selectedCategory={selectedCategory?.name ?? ""}
                 selectedSubcategoryUri={selectedSubcategory?.uri ?? ""}
             />
-            <p role="status" aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p role="status" aria-live="polite" className="eyebrow">
                 Found {result.total} {result.total === 1 ? "event" : "events"}
                 {keyword ? ` for "${keyword}"` : ""}
                 {selectedSubcategory
@@ -156,11 +150,11 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                         : ""}.
             </p>
             {result.total === 0 ? (
-                <p className="rounded-lg border border-zinc-200 bg-white p-6 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+                <EmptyState>
                     {keyword || selectedCategory || selectedSubcategory
                         ? "No events match your search. Try another keyword, category, or subcategory."
                         : "No events are available yet. Check back soon."}
-                </p>
+                </EmptyState>
             ) : (
                 <>
                     <EventList events={result.entries} />
