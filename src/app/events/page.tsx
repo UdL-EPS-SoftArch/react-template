@@ -2,11 +2,10 @@ import { EventList, EventListSkeleton, EventPagination } from "./EventList";
 import { PageHeader, PageShell } from "@/app/components/ui-kit/shell";
 import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 import { Suspense } from "react";
-import { getHal, HalError, isHalError, mergeHalArray } from "@/api/halClient";
+import { HalError, isHalError } from "@/api/halClient";
+import { CategoryService } from "@/api/categoryApi";
 import { serverAuthProvider } from "@/lib/authProvider";
 import { EventDiscoveryService, pageNumber, type EventPage } from "@/api/eventDiscoveryApi";
-import type { Category } from "@/types/category";
-import type { Subcategory } from "@/types/subcategory";
 import EventFilters, { type EventCategoryOption, type EventSubcategoryOption } from "./EventFilters";
 
 type EventsPageProps = {
@@ -53,13 +52,8 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     let errorMessage: string | undefined;
 
     try {
-        const [categoryCollection, loadedSubcategories] = await Promise.all([
-            getHal("/categories", serverAuthProvider),
-            loadSubcategoryOptions(),
-        ]);
-        categories = mergeHalArray<Category>(categoryCollection.embeddedArray("categories") || [])
-            .map((category) => ({ name: category.name, uri: category.uri }));
-        subcategories = loadedSubcategories;
+        const service = new CategoryService(serverAuthProvider);
+        [categories, subcategories] = await Promise.all([service.listCategories(), service.listSubcategories()]);
         selectedCategory = categories.find(
             (category) => category.name.toLocaleLowerCase() === requestedCategory.toLocaleLowerCase(),
         );
@@ -164,24 +158,6 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
             )}
         </>
     );
-}
-
-async function loadSubcategoryOptions(): Promise<EventSubcategoryOption[]> {
-    const collection = await getHal("/subcategories?size=200", serverAuthProvider);
-    const subcategories = mergeHalArray<Subcategory>(collection.embeddedArray("subcategories") || []);
-
-    return Promise.all(subcategories.map(async (subcategory) => {
-        if (!subcategory.uri) {
-            throw new Error(`Subcategory "${subcategory.name}" has no URI.`);
-        }
-        const categoryResource = await getHal(subcategory.link("category").href, serverAuthProvider);
-        const category = mergeHalArray<Category>([categoryResource])[0];
-        return {
-            uri: subcategory.uri,
-            name: subcategory.name,
-            categoryName: category.name,
-        };
-    }));
 }
 
 function firstQueryValue(value: string | string[] | undefined): string {
