@@ -90,9 +90,9 @@ Live URLs: web https://vibecheck-web-omega.vercel.app, API https://vibecheck-api
 
 ## AI-Assisted Spec-Driven Development (SDD)
 
-This repository serves as a starter template for **AI-Assisted Spec-Driven Development (SDD)** with **Next.js (App Router)**, **Spring Data REST (HAL)**, and **Cucumber + Playwright BDD**.
+VibeCheck follows **AI-Assisted Spec-Driven Development (SDD)**, starting from the [`react-template`](https://github.com/UdL-EPS-SoftArch/react-template) course template.
 
-It is pre-configured with agent skills (`skills/`), repository instructions (`AGENTS.md`, `CONVENTIONS.md`), and Aider configuration (`.aider.conf.yml`) to support both:
+The repository keeps the template's agent skills (`skills/`), repository instructions (`AGENTS.md`, `CONVENTIONS.md`), and Aider configuration (`.aider.conf.yml`) to support both:
 1. **Full-Capability AI Agents** (OpenCode, Claude Code, Cursor, GitHub Copilot, Windsurf).
 2. **Token-Constrained APIs** (Aider paired with Groq free tier - 8K token limits).
 
@@ -107,6 +107,12 @@ For complete stage-by-stage instructions and command workflows, see **[AI_DEVELO
 
 ## AI Use Declaration
 
-OpenAI Codex assisted with Part A pagination, the event location map, My Events and related Playwright scenarios and checks.
+AI tools were used as coding assistants; each part's notes say how and how the work was checked.
+
+| Part | Tools | Details |
+|---|---|---|
+| A: discovery, search, maps, My Events | GitHub Copilot, OpenAI Codex | [Part A retrospective](docs/part-a-retrospective.md) |
+| B: accounts, profile, CI, deployment | See the notes | [Part B AI notes](part-b-ai-notes.md) |
+| C: event actions, comments, admin, redesign | Claude Code | [Part C retrospective](docs/part-c-retrospective.md) |
 
 GitHub Copilot (Copilot SDK in VS Code) was used to inspect repository conventions, assist with the Part A event list and detail pages, search and category filtering, the homepage entry point, E2E scenarios, and setup documentation. It also helped run and diagnose lint, TypeScript, and E2E checks. The student is responsible for reviewing the changes and confirming their correctness before submission. The team, not the AI, will decide what to do with backend PR #11.
