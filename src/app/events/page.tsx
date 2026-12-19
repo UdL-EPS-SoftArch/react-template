@@ -1,25 +1,19 @@
-import Link from "next/link";
+import { EventList, EventPagination } from "./EventList";
 import { Suspense } from "react";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getHal, HalError, isHalError, mergeHalArray } from "@/api/halClient";
 import { serverAuthProvider } from "@/lib/authProvider";
-import type { Event } from "@/types/event";
+import { EventDiscoveryService, pageNumber, type EventPage } from "@/api/eventDiscoveryApi";
 import type { Category } from "@/types/category";
 import type { Subcategory } from "@/types/subcategory";
 import EventFilters, { type EventCategoryOption, type EventSubcategoryOption } from "./EventFilters";
 
 type EventsPageProps = {
     searchParams: Promise<{
+        page?: string | string[];
         keyword?: string | string[];
         category?: string | string[];
         subcategory?: string | string[];
     }>;
-};
-
-type EventListEntry = {
-    event: Event;
-    subcategoryUri: string;
-    subcategoryName: string;
 };
 
 export default function EventsPage({ searchParams }: EventsPageProps) {
@@ -53,7 +47,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
     const requestedSubcategoryUri = firstQueryValue(params.subcategory);
     let categories: EventCategoryOption[] = [];
     let subcategories: EventSubcategoryOption[] = [];
-    let events: EventListEntry[] = [];
+    let result: EventPage = { entries: [], page: 1, pages: 1, total: 0 };
     let selectedCategory: EventCategoryOption | undefined;
     let selectedSubcategory: EventSubcategoryOption | undefined;
     let invalidCategory = false;
@@ -81,27 +75,11 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
         );
 
         if (!invalidCategory && !invalidSubcategory) {
-            const eventCollection = await getHal(
+            result = await new EventDiscoveryService(serverAuthProvider).list(
                 getEventsPath(keyword, selectedCategory?.name ?? selectedSubcategory?.categoryName ?? ""),
-                serverAuthProvider,
+                pageNumber(params.page),
+                selectedSubcategory?.uri,
             );
-            const loadedEvents = mergeHalArray<Event>(eventCollection.embeddedArray("events") || []);
-            const subcategoryByUri = new Map(subcategories.map((subcategory) => [subcategory.uri, subcategory]));
-            events = await Promise.all(loadedEvents.map(async (event) => {
-                const relation = await getHal(event.link("subcategory").href, serverAuthProvider);
-                const subcategory = mergeHalArray<Subcategory>([relation])[0];
-                if (!subcategory.uri) {
-                    throw new Error(`The subcategory for event "${event.title}" has no URI.`);
-                }
-                return {
-                    event,
-                    subcategoryUri: subcategory.uri,
-                    subcategoryName: subcategoryByUri.get(subcategory.uri)?.name ?? subcategory.name,
-                };
-            }));
-            if (selectedSubcategory) {
-                events = events.filter((entry) => entry.subcategoryUri === selectedSubcategory?.uri);
-            }
         }
     } catch (error) {
         if (isHalError(error, 403)) {
@@ -169,7 +147,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                 selectedSubcategoryUri={selectedSubcategory?.uri ?? ""}
             />
             <p role="status" aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-400">
-                Found {events.length} {events.length === 1 ? "event" : "events"}
+                Found {result.total} {result.total === 1 ? "event" : "events"}
                 {keyword ? ` for "${keyword}"` : ""}
                 {selectedSubcategory
                     ? ` in ${selectedSubcategory.categoryName} / ${selectedSubcategory.name}`
@@ -177,14 +155,18 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                         ? ` in ${selectedCategory.name}`
                         : ""}.
             </p>
-            {events.length === 0 ? (
+            {result.total === 0 ? (
                 <p className="rounded-lg border border-zinc-200 bg-white p-6 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
                     {keyword || selectedCategory || selectedSubcategory
                         ? "No events match your search. Try another keyword, category, or subcategory."
                         : "No events are available yet. Check back soon."}
                 </p>
             ) : (
-                <EventList events={events} />
+                <>
+                    <EventList events={result.entries} />
+                    <EventPagination result={result} path="/events"
+                        filters={{ keyword, category: requestedCategory, subcategory: requestedSubcategoryUri }} />
+                </>
             )}
         </>
     );
@@ -206,66 +188,6 @@ async function loadSubcategoryOptions(): Promise<EventSubcategoryOption[]> {
             categoryName: category.name,
         };
     }));
-}
-
-function EventList({ events }: { events: EventListEntry[] }) {
-    return (
-        <ul className="grid gap-4 md:grid-cols-2">
-            {events.map(({ event, subcategoryName }) => {
-                const eventId = event.uri?.split("/").filter(Boolean).pop();
-                const dateTime = new Intl.DateTimeFormat("en-GB", {
-                    dateStyle: "long",
-                    timeStyle: "short",
-                    timeZone: "Europe/Madrid",
-                }).format(new Date(event.dateTime));
-                const estimatedCost = new Intl.NumberFormat("en-GB", {
-                    style: "currency",
-                    currency: "EUR",
-                }).format(event.estimatedCost);
-
-                return (
-                    <li key={event.uri ?? `${event.title}-${event.dateTime}`}>
-                        <Card className="h-full border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950">
-                            <CardHeader>
-                                <CardTitle className="text-xl">
-                                    {eventId ? (
-                                        <Link href={`/events/${encodeURIComponent(eventId)}`} className="hover:underline">
-                                            {event.title}
-                                        </Link>
-                                    ) : (
-                                        event.title
-                                    )}
-                                </CardTitle>
-                                <CardDescription>{event.description}</CardDescription>
-                                <dl className="grid gap-3 pt-2 text-sm sm:grid-cols-2">
-                                    <div>
-                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Date and time</dt>
-                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{dateTime}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Address</dt>
-                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.address}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Subcategory</dt>
-                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{subcategoryName}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Estimated cost</dt>
-                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{estimatedCost}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="font-medium text-zinc-500 dark:text-zinc-400">Maximum participants</dt>
-                                        <dd className="mt-1 text-zinc-900 dark:text-zinc-100">{event.maxParticipants}</dd>
-                                    </div>
-                                </dl>
-                            </CardHeader>
-                        </Card>
-                    </li>
-                );
-            })}
-        </ul>
-    );
 }
 
 function firstQueryValue(value: string | string[] | undefined): string {

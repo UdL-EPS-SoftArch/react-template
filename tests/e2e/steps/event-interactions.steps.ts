@@ -146,11 +146,11 @@ When('I report the comment', async function (this: InteractionWorld) {
 });
 
 Then('I see confirmation that my event report was submitted', async function (this: InteractionWorld) {
-  await expect(this.page.getByRole('status')).toContainText('Your event report has been submitted.');
+  await expect(this.page.getByRole('status').filter({ hasText: 'Your event report has been submitted.' })).toBeVisible();
 });
 
 Then('I see confirmation that my comment report was submitted', async function (this: InteractionWorld) {
-  await expect(this.page.getByRole('status')).toContainText('Your comment report has been submitted.');
+  await expect(this.page.getByRole('status').filter({ hasText: 'Your comment report has been submitted.' })).toBeVisible();
 });
 
 Then('I am prompted to log in or register before reporting', async function (this: InteractionWorld) {

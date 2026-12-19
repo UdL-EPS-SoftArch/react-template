@@ -15,12 +15,13 @@ const sampleEvents = [
   },
   {
     title: 'Part A E2E: Weekend Trip to Tarragona',
-    address: 'Estació de Lleida-Pirineus, Lleida',
+    address: "Estacio d'autobusos, Lleida",
     subcategory: 'Weekend getaway',
   },
 ];
 
 const titlesToClean = new Set<string>();
+const pagingUris = new Set<string>();
 
 async function getSubcategoryUri(name: string): Promise<string> {
   const response = await api(`/subcategories/search/findByName?name=${encodeURIComponent(name)}`);
@@ -65,6 +66,10 @@ Given('the Part A test events exist', async function () {
 });
 
 After(async function () {
+  for (const uri of pagingUris) {
+    expect([200, 204]).toContain((await api(uri, { method: 'DELETE' })).status);
+  }
+  pagingUris.clear();
   for (const title of titlesToClean) {
     for (const event of await findEvents(title)) {
       const response = await api(event.uri, { method: 'DELETE' });
@@ -155,4 +160,63 @@ Then('I should see the empty event search message', async function () {
   await expect(
     this.page.getByText('No events match your search. Try another keyword, category, or subcategory.', { exact: true }),
   ).toBeVisible();
+});
+
+Given('eleven running events exist for the pagination test', {timeout: 30000}, async function () {
+  const subcategory = await getSubcategoryUri('Running');
+  for (let i = 1; i <= 11; i++) {
+    const response = await api('/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Part A Paging ' + i, description: 'Pagination test', address: 'Lleida',
+        dateTime: new Date(Date.now() + 86400000).toISOString(), maxParticipants: 5, estimatedCost: 0, subcategory,
+      }),
+    });
+    expect(response.status).toBe(201);
+    const location = response.headers.get('location');
+    expect(location).toBeTruthy();
+    pagingUris.add(new URL(location!, 'http://127.0.0.1:8080').pathname);
+  }
+});
+
+Then('I see page {int} of {int} with {int} event cards', async function (page: number, pages: number, count: number) {
+  await expect(this.page.getByText(`Page ${page} of ${pages}`, {exact: true})).toBeVisible();
+  await expect(this.page.locator('main li a[href^="/events/"]')).toHaveCount(count);
+});
+
+Then('the paging search and category are preserved', async function () {
+  await expect(this.page.getByLabel('Keyword (event title)')).toHaveValue('Part A Paging');
+  await expect(this.page.locator('#event-category')).toHaveValue('Sport');
+});
+
+When('I browse the next public page of events', async function () {
+  const cards = this.page.locator('main li a[href^="/events/"]');
+  await expect(cards).toHaveCount(10);
+  const first = await cards.allTextContents();
+  await this.page.getByRole('link', {name: 'Next', exact: true}).click();
+  await expect(this.page.getByText(/^Page 2 of /)).toBeVisible();
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.allTextContents()).not.toEqual(first);
+});
+
+Then('the map and directions use {string}', async function (address: string) {
+  const map = this.page.getByTitle('Event location');
+  await expect(map).toBeVisible();
+  expect(new URL((await map.getAttribute('src'))!).searchParams.get('q')).toBe(address);
+  const link = this.page.getByRole('link', {name: 'Get directions'});
+  expect(new URL((await link.getAttribute('href'))!).searchParams.get('destination')).toBe(address);
+});
+
+When('I open My Events directly', async function () {
+  await this.page.goto('http://localhost:3000/events/mine');
+});
+
+Then('I am asked to log in to view my events', async function () {
+  await expect(this.page.getByText('Log in to see your events.')).toBeVisible();
+});
+
+Then('the joined list no longer includes {string}', async function (title: string) {
+  await expect(this.page.getByRole('link', {name: 'Joined', exact: true})).toHaveAttribute('aria-current', 'page');
+  await expect(this.page.locator('main').getByRole('alert')).toHaveCount(0);
+  await expect(this.page.getByRole('link', {name: title, exact: true})).toHaveCount(0);
 });
