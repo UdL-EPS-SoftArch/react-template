@@ -54,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000). If the backend is hosted at
 
 Browse ten events per page at `/events`. Previous and Next preserve the search and filters. On the detail page, **Show map** loads a Google Maps view of the event address on demand. **Get directions** opens the destination in a new tab. Addresses are supplied by event creators and may be ambiguous.
 
-Sign in and open **My Events** at `/events/mine` to see **Joined** and **Created**. The Joined list uses the existing authenticated participant links in batches because the participant search endpoint currently returns HTTP 500. The number of requests grows with the event count.
+Sign in and open **My Events** at `/events/mine` to see **Joined** and **Created**. Joined uses the authenticated participant finder from [API PR #21](https://github.com/UdL-EPS-SoftArch/vibecheck-api/pull/21). The frontend shows ten matches per page, newest IDs first.
 
 ## Running E2E BDD Tests
 
