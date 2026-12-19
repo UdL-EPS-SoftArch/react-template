@@ -36,10 +36,10 @@ export default function EventFilters({
     );
 
     return (
-        <form action="/events" method="get" className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.65fr)_minmax(12rem,0.8fr)_auto] sm:items-end">
-                <div className="space-y-2">
-                    <label htmlFor="event-keyword" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+        <form action="/events" method="get" className="surface space-y-3 p-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(10rem,0.65fr)_minmax(12rem,0.8fr)_auto] lg:items-end">
+                <div className="grid min-w-0 content-start">
+                    <label htmlFor="event-keyword" className="mb-1.5 text-sm font-bold">
                         Keyword (event title)
                     </label>
                     <Input
@@ -50,11 +50,10 @@ export default function EventFilters({
                         placeholder="e.g. running"
                         autoComplete="off"
                         aria-describedby="event-search-help"
-                        className="h-11"
                     />
                 </div>
-                <div className="space-y-2">
-                    <label htmlFor="event-category" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                <div className="grid min-w-0 content-start">
+                    <label htmlFor="event-category" className="mb-1.5 text-sm font-bold">
                         Category
                     </label>
                     <select
@@ -65,7 +64,7 @@ export default function EventFilters({
                             setCategory(event.target.value);
                             setSubcategoryUri("");
                         }}
-                        className="h-11 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        className="field"
                     >
                         <option value="">All categories</option>
                         {categories.map((option) => (
@@ -75,8 +74,8 @@ export default function EventFilters({
                         ))}
                     </select>
                 </div>
-                <div className="space-y-2">
-                    <label htmlFor="event-subcategory" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                <div className="grid min-w-0 content-start">
+                    <label htmlFor="event-subcategory" className="mb-1.5 text-sm font-bold">
                         Subcategory
                     </label>
                     <select
@@ -84,7 +83,7 @@ export default function EventFilters({
                         name="subcategory"
                         value={subcategoryUri}
                         onChange={(event) => setSubcategoryUri(event.target.value)}
-                        className="h-11 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        className="field"
                     >
                         <option value="">All subcategories</option>
                         {availableSubcategories.map((option) => (
@@ -95,7 +94,7 @@ export default function EventFilters({
                     </select>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <Button type="submit" className="h-11">
+                    <Button type="submit">
                         Search events
                     </Button>
                     {(keyword || category || subcategoryUri) && (
@@ -105,7 +104,7 @@ export default function EventFilters({
                     )}
                 </div>
             </div>
-            <p id="event-search-help" className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p id="event-search-help" className="text-sm text-muted-foreground">
                 Search matches event titles. You can combine a keyword, category, and subcategory.
             </p>
         </form>

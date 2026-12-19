@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AdminService, REPORTS_PATH, type ReportedItem, type ReportTarget } from "@/api/adminApi";
@@ -45,19 +46,19 @@ export default function ReportedContent() {
         target ? `Report dismissed. The ${target.kind} is still published.` : "Report dismissed.");
 
     return (
-        <section aria-labelledby="reported-content" className="grid gap-4">
-            <h2 id="reported-content" className="text-lg font-semibold">Reported content</h2>
-            <p role="status" className="text-sm text-green-700 empty:sr-only dark:text-green-400">{message}</p>
+        <section aria-labelledby="reported-content" className="surface grid gap-4 p-3 sm:p-6">
+            <h2 id="reported-content" className="text-2xl font-extrabold">Reported content</h2>
+            <p role="status" className="text-sm font-bold text-success empty:sr-only">{message}</p>
             {error ? (
                 <div className="grid justify-items-start gap-2">
-                    <p role="alert" className="text-sm text-red-600">{error}</p>
+                    <ErrorNote>{error}</ErrorNote>
                     <Button type="button" variant="outline" className="min-h-11" disabled={loading}
                             onClick={reload}>Try again</Button>
                 </div>
             ) : !page ? (
-                <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">Loading reports…</p>
+                <LoadingNote>Loading reports…</LoadingNote>
             ) : page.items.length === 0 ? (
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">There are no reports to review.</p>
+                <EmptyState>There are no reports to review.</EmptyState>
             ) : (
                 <>
                     <ul aria-busy={loading} className="grid gap-3 aria-busy:opacity-60">
@@ -98,14 +99,14 @@ function ReportItem({ report, onRemove, onDismiss }: ItemProps) {
 
     return (
         <li aria-label={`Reported ${kind}: ${name}`}
-            className="grid gap-2 wrap-anywhere rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            className="grid gap-2 wrap-anywhere rounded-lg border-2 border-line bg-paper p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase text-zinc-500">Reported {kind}</p>
+                <p className="text-xs font-medium uppercase text-muted-foreground">Reported {kind}</p>
                 <StatusBadge tone="warning">Pending review</StatusBadge>
             </div>
             <p className="max-h-60 overflow-y-auto whitespace-pre-wrap font-medium">{name}</p>
             {target?.kind === "event" && <p className="text-sm">{target.description}</p>}
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-muted-foreground">
                 {target?.kind === "event" && `Created by ${target.creator ?? "unknown"} · `}
                 {target?.kind === "comment" &&
                     `Written by ${target.author ?? "unknown"} on “${target.eventTitle ?? "unknown event"}” · `}

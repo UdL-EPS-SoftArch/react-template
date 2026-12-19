@@ -62,8 +62,16 @@ Scope: user actions on events in the web frontend (create, edit, delete, join/le
 - Checks: `mvn test` 181 of 181; `npm run build` passes; `eslint` has the same warning in `loginbar.tsx`; 66 of 66 e2e scenarios pass twice in a row with a temporary admin password and an in-memory database.
 - Limits: a dismissed report leaves no history, and the same user can report that content again. Keeping a history needs a new database column.
 
+## Night redesign and fixes (2026-12-19)
+- Visual redesign of the whole web app ("After dark": dark violet and lime theme, animations that stop when the system asks for reduced motion). It touches pages owned by all three parts; behaviour and API calls are unchanged except as listed here.
+- Show/hide password button on login, registration and profile.
+- Event comments shown as a chat: own messages on the right, author names for logged-in users, Enter sends, edit/delete/report as small icons.
+- Fix: an outdated login cookie made public pages fail with 401; public reads are now retried without it.
+- Tests: `part-c-night.feature` covers the password button, sending with Enter and a student who is not the creator.
+- Limits: the chat does not refresh by itself; visitors who are not logged in cannot see author names; the deployed app depends on the API hosting and was not checked.
+
 ## AI-use declaration (Part C)
-- Tool: Claude Code (Claude Sonnet 5.5, and Claude Opus 5.5 for the 2026-12-19 work), used as a coding agent in `vibecheck-web` and `vibecheck-api`.
+- Tool: Claude Code (Claude Sonnet 5.5, and Claude Opus 5.5 for part of the 2026-12-19 work), used as a coding agent in `vibecheck-web` and `vibecheck-api`.
 - What it did: read the repo conventions and the API features, checked API calls with curl, wrote the components, the API service, the admin page, the back-end changes (admin account, security fix), tests, the CI step and these notes, merged branches, and ran lint, type check, build, the test suites and browser checks.
 - What it did not do: it did not decide scope or order (the student gave the go for each task). It pushed `main` only at the student's explicit request (2026-12-15 and 2026-12-17).
 - Review: the student authorizes pushes and opens pull requests; a running log is kept in `part-c-ai-notes.md`, outside the repositories. The browser checks so far were automated by the AI; no manual check by a person is recorded.

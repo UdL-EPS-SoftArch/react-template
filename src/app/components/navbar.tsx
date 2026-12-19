@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/app/components/authentication";
 import Loginbar from "@/app/components/loginbar";
+import { cn } from "@/lib/utils";
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -20,13 +21,17 @@ export default function Navbar() {
     ];
 
     return (
-        <nav className="bg-white border-b shadow-sm dark:bg-black">
-            <div className="max-w-7xl mx-auto px-6 py-2 flex flex-wrap items-center gap-6">
-                <Link href="/" className="inline-flex min-h-11 items-center font-bold text-lg text-blue-600">
+        <nav aria-label="Main" className="sticky top-0 z-40 border-b border-line bg-paper/80 backdrop-blur-md max-lg:static">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+                <Link href="/" className="flicker group inline-flex min-h-11 items-center gap-2 font-display text-xl font-extrabold tracking-tight">
+                    <span aria-hidden="true"
+                          className="grid size-9 place-items-center rounded-full bg-lime text-lg text-paper shadow-glow transition-transform duration-300 group-hover:rotate-[360deg]">
+                        V
+                    </span>
                     VibeCheck
                 </Link>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="order-last flex w-full gap-1.5 overflow-x-auto p-1 whitespace-nowrap lg:order-none lg:w-auto lg:flex-wrap">
                     {navLinks
                         .filter(({roles}) =>
                             !roles || user?.authorities?.some(
@@ -38,11 +43,12 @@ export default function Navbar() {
                                     key={href}
                                     href={href}
                                     aria-current={active ? "page" : undefined}
-                                    className={
+                                    className={cn(
+                                        "inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm font-bold transition-colors",
                                         active
-                                            ? "inline-flex min-h-11 items-center px-2 text-blue-600 font-medium border-b-2 border-blue-600"
-                                            : "inline-flex min-h-11 items-center px-2 text-gray-600 hover:text-gray-900 transition"
-                                    }
+                                            ? "border-lime text-lime shadow-glow"
+                                            : "border-transparent text-muted-foreground hover:bg-violet/30 hover:text-ink",
+                                    )}
                                 >
                                     {label}
                                 </Link>

@@ -7,6 +7,7 @@ import { EventActionService, toEventPatch, toFormValues } from "@/api/eventActio
 import { isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
 import type { EventFormValues } from "@/types/eventForm";
+import { ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 
 type Props = { eventId: string };
 
@@ -31,7 +32,7 @@ export default function EditEventForm({ eventId }: Props) {
         router.push(`/events/${eventId}`);
     }
 
-    if (loadError) return <p role="alert" className="text-sm text-red-600">{loadError}</p>;
-    if (!initial) return <p role="status" className="text-sm text-zinc-600">Loading event…</p>;
+    if (loadError) return <ErrorNote>{loadError}</ErrorNote>;
+    if (!initial) return <LoadingNote>Loading event…</LoadingNote>;
     return <EventForm defaultValues={initial} submitLabel="Save changes" submittingLabel="Saving…" onSubmit={save} />;
 }

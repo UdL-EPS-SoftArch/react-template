@@ -8,10 +8,13 @@ import { deleteCookie } from "cookies-next";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/app/components/ui-kit/passwordInput";
 import { Button } from "@/components/ui/button";
 import { UsersService } from "@/api/userApi";
 import { isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
+import { AuthLayout } from "@/app/components/ui-kit/auth";
+import { ErrorNote } from "@/app/components/ui-kit/states";
 
 type FormValues = {
     username: string;
@@ -51,17 +54,17 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-16 px-16 bg-white dark:bg-black sm:items-start">
-                <div className="flex flex-col items-center w-full gap-6 text-center sm:items-start sm:text-left">
-                    <Card className="w-full max-w-md">
+        <AuthLayout headline="The night saved you a spot.">
+                    <Card className="w-full">
                         <CardHeader>
-                            <CardTitle>Log in</CardTitle>
+                            <CardTitle>
+                                <h1 className="text-3xl font-extrabold">Log in</h1>
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
                                 {errorMessage && (
-                                    <p role="alert" className="text-sm text-red-600">{errorMessage}</p>
+                                    <ErrorNote>{errorMessage}</ErrorNote>
                                 )}
 
                                 <div>
@@ -69,38 +72,33 @@ export default function LoginPage() {
                                     <Input
                                         id="username"
                                         autoComplete="username"
-                                        className="h-11"
                                         aria-invalid={errors.username ? true : undefined}
                                         {...register("username", { required: "Username is required." })}
                                     />
                                     {errors.username && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.username.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.username.message}</p>
                                     )}
                                 </div>
 
                                 <div>
                                     <Label htmlFor="password">Password</Label>
-                                    <Input
+                                    <PasswordInput
                                         id="password"
-                                        type="password"
                                         autoComplete="current-password"
-                                        className="h-11"
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", { required: "Password is required." })}
                                     />
                                     {errors.password && (
-                                        <p role="alert" className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+                                        <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{errors.password.message}</p>
                                     )}
                                 </div>
 
-                                <Button type="submit" className="mt-2 h-11 w-full" disabled={isSubmitting}>
+                                <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
                                     {isSubmitting ? "Logging in..." : "Log in"}
                                 </Button>
                             </form>
                         </CardContent>
                     </Card>
-                </div>
-            </main>
-        </div>
+        </AuthLayout>
     );
 }

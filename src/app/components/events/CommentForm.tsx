@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,8 +36,8 @@ export default function CommentForm({ eventUri, onPosted }: Props) {
 
     if (!user) {
         return (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/login" className="text-blue-600 underline">Log in</Link> to write a comment.
+            <p className="text-sm text-muted-foreground">
+                <Link href="/login" className="text-link">Log in</Link> to write a comment.
             </p>
         );
     }
@@ -53,16 +54,29 @@ export default function CommentForm({ eventUri, onPosted }: Props) {
         }
     }
 
+    // Enter sends, Shift+Enter adds a line. Ignored while an input method is composing.
+    function sendOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+        if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+        event.preventDefault();
+        if (event.nativeEvent.isComposing || event.repeat || isSubmitting) return;
+        event.currentTarget.form?.requestSubmit();
+    }
+
     return (
         <form onSubmit={handleSubmit(submit)} className="grid gap-2" noValidate>
-            <Label htmlFor="comment-content">Add a comment</Label>
-            <Textarea id="comment-content" rows={3} aria-describedby="comment-error"
-                      {...register("content", { validate: v => !!v.trim() || "Write something before posting" })} />
-            {errors.content && <p id="comment-error" role="alert" className="text-sm text-red-600">{errors.content.message}</p>}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            <Button type="submit" className="min-h-11 w-fit" disabled={isSubmitting}>
-                {isSubmitting ? "Posting…" : "Post comment"}
-            </Button>
+            <Label htmlFor="comment-content" className="sr-only">Add a comment</Label>
+            <div className="flex flex-wrap items-end gap-2">
+                <Textarea id="comment-content" rows={1} aria-describedby="comment-error"
+                          placeholder="Say something to the group…" onKeyDown={sendOnEnter}
+                          className="min-h-11 max-h-32 flex-1 basis-48 resize-none rounded-3xl"
+                          {...register("content", { validate: v => !!v.trim() || "Write something before posting" })} />
+                <Button type="submit" disabled={isSubmitting}>
+                    <SendHorizontal aria-hidden="true" />
+                    {isSubmitting ? "Posting…" : "Post comment"}
+                </Button>
+            </div>
+            {errors.content && <p id="comment-error" role="alert" className="text-sm font-semibold text-destructive">{errors.content.message}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </form>
     );
 }

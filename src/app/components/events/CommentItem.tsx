@@ -11,6 +11,10 @@ import { useAuth } from "@/app/components/authentication";
 import { clientAuthProvider } from "@/lib/authProvider";
 import type { Comment } from "@/types/comment";
 import ReportButton from "@/app/components/events/ReportButton";
+import { Pencil, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const iconAction = "grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-lime";
 
 type Props = {
     comment: Comment;
@@ -24,6 +28,7 @@ type AuthorCheck = {
     username: string;
     status: "resolved" | "error";
     isAuthor: boolean;
+    author?: string;
 };
 
 function actionErrorMessage(error: unknown, action: "edit" | "delete"): string {
@@ -67,6 +72,7 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
                         username,
                         status: "resolved",
                         isAuthor: authorUsername === username,
+                        author: authorUsername,
                     });
                 }
             })
@@ -89,6 +95,8 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
     const isAuthor = currentAuthorCheck?.status === "resolved" && currentAuthorCheck.isAuthor;
     const checkingAuthor = !!user && !!comment.uri && !currentAuthorCheck;
     const authorError = currentAuthorCheck?.status === "error";
+    // Authors are only readable when logged in.
+    const author = currentAuthorCheck?.author ?? "Someone";
 
     async function saveComment({ content }: FormValues) {
         if (!comment.uri) {
@@ -132,120 +140,123 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
     }
 
     return (
-        <article className="space-y-3 rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
-            {editing ? (
-                <form onSubmit={handleSubmit(saveComment)} className="grid gap-2" noValidate>
-                    <Label htmlFor={editorId}>Edit your comment</Label>
-                    <Textarea
-                        id={editorId}
-                        rows={3}
-                        aria-describedby={errors.content ? `${editorId}-error` : undefined}
-                        {...register("content", {
-                            validate: value => !!value.trim() || "Comment cannot be empty.",
-                        })}
-                    />
-                    {errors.content && (
-                        <p id={`${editorId}-error`} role="alert" className="text-sm text-red-600">
-                            {errors.content.message}
-                        </p>
+        <article className={cn("flex items-start gap-2.5", isAuthor && "flex-row-reverse")}>
+            <span aria-hidden="true"
+                  className={cn("mt-5 grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold uppercase",
+                      isAuthor ? "bg-lime text-paper" : "bg-violet")}>
+                {author.charAt(0)}
+            </span>
+
+            <div className={cn("grid min-w-0 max-w-[85%] gap-1", isAuthor ? "justify-items-end" : "justify-items-start",
+                (editing || confirmingDelete) && "w-full")}>
+                <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                    <span className="font-bold text-ink wrap-anywhere">{isAuthor ? "You" : author}</span>
+                    {comment.created && (
+                        <time dateTime={comment.created}>
+                            {new Intl.DateTimeFormat("en-GB", {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: "Europe/Madrid",
+                            }).format(new Date(comment.created))}
+                        </time>
                     )}
-                    <div className="flex flex-wrap gap-2">
-                        <Button type="submit" className="min-h-11" disabled={isSubmitting}>
-                            {isSubmitting ? "Saving…" : "Save comment"}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="min-h-11"
-                            disabled={isSubmitting}
-                            onClick={() => {
-                                setEditing(false);
-                                setError(null);
-                            }}
-                        >
-                            Cancel edit
-                        </Button>
-                    </div>
-                </form>
-            ) : (
-                <p className="whitespace-pre-wrap text-sm text-zinc-900 dark:text-zinc-100">
-                    {comment.content}
                 </p>
-            )}
 
-            {comment.created && (
-                <time dateTime={comment.created} className="block text-xs text-zinc-500 dark:text-zinc-400">
-                    {new Intl.DateTimeFormat("en-GB", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "Europe/Madrid",
-                    }).format(new Date(comment.created))}
-                </time>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3">
-                {comment.uri && <ReportButton targetKind="comment" targetUri={comment.uri} />}
-                {isAuthor && comment.uri && !editing && (
-                    <>
-                        <Button type="button" variant="outline" className="min-h-11" onClick={startEditing}>
-                            Edit comment
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            className="min-h-11"
-                            onClick={() => {
-                                setError(null);
-                                setConfirmingDelete(true);
-                            }}
-                        >
-                            Delete comment
-                        </Button>
-                    </>
+                {editing ? (
+                    <form onSubmit={handleSubmit(saveComment)} className="grid w-full gap-2" noValidate>
+                        <Label htmlFor={editorId} className="sr-only">Edit your comment</Label>
+                        <Textarea
+                            id={editorId}
+                            rows={2}
+                            className="min-h-16"
+                            aria-describedby={errors.content ? `${editorId}-error` : undefined}
+                            {...register("content", {
+                                validate: value => !!value.trim() || "Comment cannot be empty.",
+                            })}
+                        />
+                        {errors.content && (
+                            <p id={`${editorId}-error`} role="alert" className="text-sm font-semibold text-destructive">
+                                {errors.content.message}
+                            </p>
+                        )}
+                        <div className="flex flex-wrap justify-end gap-2">
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting ? "Saving…" : "Save comment"}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isSubmitting}
+                                onClick={() => {
+                                    setEditing(false);
+                                    setError(null);
+                                }}
+                            >
+                                Cancel edit
+                            </Button>
+                        </div>
+                    </form>
+                ) : (
+                    <p className={cn("w-fit max-w-full rounded-2xl px-4 py-2.5 whitespace-pre-wrap wrap-anywhere",
+                        isAuthor ? "rounded-tr-sm bg-violet" : "rounded-tl-sm bg-muted")}>
+                        {comment.content}
+                    </p>
                 )}
-                {user && checkingAuthor && (
-                    <p role="status" className="text-xs text-zinc-500">Checking comment permissions…</p>
+
+                <div className={cn("flex flex-wrap items-center gap-1", isAuthor && "justify-end")}>
+                    {isAuthor && comment.uri && !editing && (
+                        <>
+                            <button type="button" className={iconAction} aria-label="Edit comment" title="Edit" onClick={startEditing}>
+                                <Pencil aria-hidden="true" className="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                className={cn(iconAction, "hover:text-destructive")}
+                                aria-label="Delete comment"
+                                title="Delete"
+                                onClick={() => {
+                                    setError(null);
+                                    setConfirmingDelete(true);
+                                }}
+                            >
+                                <Trash2 aria-hidden="true" className="size-4" />
+                            </button>
+                        </>
+                    )}
+                    {comment.uri && <ReportButton targetKind="comment" targetUri={comment.uri} />}
+                    {user && checkingAuthor && (
+                        <p role="status" className="sr-only">Checking comment permissions…</p>
+                    )}
+                </div>
+
+                {user && authorError && (
+                    <p role="alert" className="text-sm font-semibold text-destructive">
+                        Could not verify comment ownership; editing and deleting are unavailable.
+                    </p>
+                )}
+                {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+
+                {confirmingDelete && (
+                    <div
+                        role="alertdialog"
+                        aria-labelledby={`${dialogId}-title`}
+                        className="grid w-full gap-3 rounded-2xl border border-destructive bg-paper p-3"
+                    >
+                        <p id={`${dialogId}-title`} className="text-sm">
+                            Delete this comment? This cannot be undone.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            <Button type="button" variant="destructive" disabled={deleting} onClick={deleteComment}>
+                                {deleting ? "Deleting…" : "Confirm delete"}
+                            </Button>
+                            <Button type="button" variant="outline" disabled={deleting}
+                                    onClick={() => setConfirmingDelete(false)}>
+                                Cancel
+                            </Button>
+                        </div>
+                    </div>
                 )}
             </div>
-
-            {user && authorError && (
-                <p role="alert" className="text-sm text-red-600">
-                    Could not verify comment ownership; editing and deleting are unavailable.
-                </p>
-            )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-            {confirmingDelete && (
-                <div
-                    role="alertdialog"
-                    aria-labelledby={`${dialogId}-title`}
-                    className="grid gap-3 rounded-md border border-red-300 p-4 dark:border-red-900"
-                >
-                    <p id={`${dialogId}-title`} className="text-sm">
-                        Delete this comment? This cannot be undone.
-                    </p>
-                    <div className="flex gap-2">
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            className="min-h-11"
-                            disabled={deleting}
-                            onClick={deleteComment}
-                        >
-                            {deleting ? "Deleting…" : "Confirm delete"}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="min-h-11"
-                            disabled={deleting}
-                            onClick={() => setConfirmingDelete(false)}
-                        >
-                            Cancel
-                        </Button>
-                    </div>
-                </div>
-            )}
         </article>
     );
 }

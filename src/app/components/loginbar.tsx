@@ -8,6 +8,7 @@ import { UsersService } from "@/api/userApi";
 import { deleteCookie } from "cookies-next";
 import { useAuth } from "@/app/components/authentication";
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 
@@ -39,34 +40,35 @@ export default function Loginbar() {
         return () => {
             mounted = false;
         };
-    }, []);
+    }, [setUser]);
 
     if (user) {
         return (
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                    <Avatar className="rounded-lg flex items-center justify-center bg-gray-200">
+                    <Avatar aria-hidden="true" className="hidden size-9 items-center justify-center rounded-full bg-violet sm:flex">
                         <FontAwesomeIcon icon={faUser} className="h-4 w-4"/>
                     </Avatar>
                     <Link href={`/users/${user.username}`}
-                          className="text-blue-600 text-md font-medium"> {user.username ?? "User"} </Link>
+                          className="inline-flex min-h-11 max-w-40 items-center font-bold underline-offset-4 hover:underline">
+                        <span className="truncate">{user.username ?? "User"}</span>
+                    </Link>
                 </div>
-                <button
-                    onClick={logout}
-                    className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-                >
+                <Button type="button" variant="outline" onClick={logout}>
                     Logout
-                </button>
+                </Button>
             </div>
         );
     }
 
     return (
         <div className="flex items-center gap-2">
-            <Link href="/login"
-                  className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Login </Link>
-            <Link href="/users/register"
-                  className="inline-flex min-h-11 items-center px-4 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"> Register </Link>
+            <Button variant="outline" asChild>
+                <Link href="/login">Login</Link>
+            </Button>
+            <Button asChild>
+                <Link href="/users/register">Register</Link>
+            </Button>
         </div>
     )
 

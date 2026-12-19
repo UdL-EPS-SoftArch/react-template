@@ -8,6 +8,7 @@ import EventForm from "@/app/components/events/EventForm";
 import { EventActionService, toEventPayload } from "@/api/eventActionApi";
 import { clientAuthProvider } from "@/lib/authProvider";
 import type { EventFormValues } from "@/types/eventForm";
+import { PageHeader, PageShell } from "@/app/components/ui-kit/shell";
 
 export default function NewEventPage() {
     const router = useRouter();
@@ -19,23 +20,23 @@ export default function NewEventPage() {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-            <main className="flex min-h-screen w-full max-w-3xl flex-col items-center py-16 px-6 bg-white dark:bg-black sm:items-start sm:px-16">
-                <h1 className="mb-6 text-2xl font-semibold">New event</h1>
-                {!user && (
-                    <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-                        You need to <Link href="/login" className="text-blue-600 underline">log in</Link> to create an event.
-                    </p>
-                )}
-                <Card className="w-full">
-                    <CardHeader>
-                        <CardTitle>Event details</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <EventForm submitLabel="Create event" submittingLabel="Creating…" onSubmit={createEvent} />
-                    </CardContent>
-                </Card>
-            </main>
-        </div>
+        <PageShell width="medium">
+            <PageHeader eyebrow="Host something" title="New event">
+                Say what, where and when. Others can join as soon as you publish it.
+            </PageHeader>
+            {!user && (
+                <p className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
+                    You need to <Link href="/login" className="underline underline-offset-4">log in</Link> to create an event.
+                </p>
+            )}
+            <Card className="w-full">
+                <CardHeader>
+                    <CardTitle>Event details</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <EventForm submitLabel="Create event" submittingLabel="Creating…" onSubmit={createEvent} />
+                </CardContent>
+            </Card>
+        </PageShell>
     );
 }

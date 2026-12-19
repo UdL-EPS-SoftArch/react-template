@@ -62,12 +62,17 @@ async function readErrorDetail(res: Response): Promise<string | undefined> {
 export async function getHal(path: string, authProvider: { getAuth: () => Promise<string | null> }) {
     const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
     const authorization = await authProvider.getAuth();
-    const res = await fetch(url, {
+    const request = (credentials: string | null) => fetch(url, {
         headers: {
             "Accept": "application/hal+json",
-            ...(authorization ? { Authorization: authorization } : {}), },
+            ...(credentials ? { Authorization: credentials } : {}), },
         cache: "no-store",
     });
+    let res = await request(authorization);
+    // The API rejects outdated credentials even on public reads, so retry those anonymously.
+    if (res.status === 401 && authorization) {
+        res = await request(null);
+    }
     if (!res.ok) {
         throw new HalError(`HTTP ${res.status} fetching ${url}`, res.status, url, await readErrorDetail(res));
     }

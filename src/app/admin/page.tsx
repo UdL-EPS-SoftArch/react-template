@@ -8,6 +8,8 @@ import { useAuth } from "@/app/components/authentication";
 import ReportedContent from "@/app/components/admin/ReportedContent";
 import UserModeration from "@/app/components/admin/UserModeration";
 import { clientAuthProvider } from "@/lib/authProvider";
+import { PageHeader, PageShell } from "@/app/components/ui-kit/shell";
+import { ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 
 type Access =
     | { state: "loading" }
@@ -43,33 +45,27 @@ export default function AdminPage() {
     }, [user?.username]);
 
     return (
-        <main className="min-h-screen bg-zinc-50 px-4 py-8 font-sans dark:bg-black">
-            <div className="mx-auto grid w-full max-w-3xl gap-8">
-                <h1 className="text-2xl font-semibold">Admin</h1>
-                {access.state === "loading" && <p role="status" className="text-sm">Checking your account…</p>}
-                {access.state === "loggedOut" && (
-                    <p role="alert" className="text-sm">
-                        <Link href="/login" className="text-blue-700 underline dark:text-blue-400">Log in</Link> with
-                        an admin account to see this page.
-                    </p>
-                )}
-                {access.state === "forbidden" && (
-                    <p role="alert" className="text-sm text-red-600">
-                        Access denied. Only an active admin account can use this page.
-                    </p>
-                )}
-                {access.state === "failed" && (
-                    <p role="alert" className="text-sm text-red-600">
-                        Could not check your account. Reload the page to try again.
-                    </p>
-                )}
-                {access.state === "admin" && (
-                    <>
-                        <ReportedContent />
-                        <UserModeration />
-                    </>
-                )}
-            </div>
-        </main>
+        <PageShell width="medium">
+            <PageHeader eyebrow="Moderation" title="Admin" />
+            {access.state === "loading" && <LoadingNote>Checking your account…</LoadingNote>}
+            {access.state === "loggedOut" && (
+                <p role="alert" className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
+                    <Link href="/login" className="underline underline-offset-4">Log in</Link> with
+                    an admin account to see this page.
+                </p>
+            )}
+            {access.state === "forbidden" && (
+                <ErrorNote>Access denied. Only an active admin account can use this page.</ErrorNote>
+            )}
+            {access.state === "failed" && (
+                <ErrorNote>Could not check your account. Reload the page to try again.</ErrorNote>
+            )}
+            {access.state === "admin" && (
+                <>
+                    <ReportedContent />
+                    <UserModeration />
+                </>
+            )}
+        </PageShell>
     );
 }

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
+import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EventActionService } from "@/api/eventActionApi";
 import { HalError, isHalError } from "@/api/halClient";
@@ -33,11 +34,13 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
     const [error, setError] = useState<string | null>(null);
 
     if (!user) {
+        // In the chat, a login prompt under every message would drown the conversation.
+        if (targetKind === "comment") return null;
         return (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/login" className="text-blue-600 underline">Log in</Link>
+            <p className="text-sm text-muted-foreground">
+                <Link href="/login" className="text-link">Log in</Link>
                 {" or "}
-                <Link href="/users/register" className="text-blue-600 underline">register</Link>
+                <Link href="/users/register" className="text-link">register</Link>
                 {` to report this ${targetKind}.`}
             </p>
         );
@@ -63,7 +66,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
 
     if (submitted) {
         return (
-            <p role="status" aria-live="polite" className="text-sm text-green-700 dark:text-green-400">
+            <p role="status" aria-live="polite" className="text-sm font-bold text-success">
                 Your {targetKind} report has been submitted.
             </p>
         );
@@ -71,11 +74,20 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
 
     return (
         <div className="grid gap-2">
-            {!confirming ? (
+            {!confirming && targetKind === "comment" ? (
+                <button type="button" aria-label="Report comment" title="Report"
+                        className="grid size-9 place-items-center rounded-full text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive"
+                        onClick={() => {
+                            setError(null);
+                            setConfirming(true);
+                        }}>
+                    <Flag aria-hidden="true" className="size-3.5" />
+                </button>
+            ) : !confirming ? (
                 <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 w-fit"
+                    className="w-fit"
                     onClick={() => {
                         setError(null);
                         setConfirming(true);
@@ -87,7 +99,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                 <div
                     role="alertdialog"
                     aria-labelledby={`${dialogId}-title`}
-                    className="grid gap-3 rounded-md border border-amber-300 p-4 dark:border-amber-800"
+                    className="grid gap-3 rounded-2xl border border-input bg-sun p-3"
                 >
                     <p id={`${dialogId}-title`} className="text-sm">
                         Submit a report for this {targetKind}?
@@ -113,7 +125,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                     </div>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </div>
     );
 }

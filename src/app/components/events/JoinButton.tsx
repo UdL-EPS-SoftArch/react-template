@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EventActionService } from "@/api/eventActionApi";
 import { isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
@@ -45,15 +46,15 @@ export default function JoinButton({ event, user, onChanged }: Props) {
 
     if (!user) {
         return (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/login" className="text-blue-600 underline">Log in</Link> to join this event.
+            <p className="text-sm text-muted-foreground">
+                <Link href="/login" className="text-link">Log in</Link> to join this event.
             </p>
         );
     }
     if (!participants) {
         return error
-            ? <p role="alert" className="text-sm text-red-600">{error}</p>
-            : <p role="status" className="text-sm text-zinc-600">Loading…</p>;
+            ? <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>
+            : <p role="status" className="text-sm text-muted-foreground">Loading…</p>;
     }
 
     const joined = participants.some(p => p.username === user.username);
@@ -84,10 +85,14 @@ export default function JoinButton({ event, user, onChanged }: Props) {
                     disabled={busy || full} onClick={toggle}>
                 {full ? "Event full" : joined ? "Leave event" : "Join event"}
             </Button>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm font-bold">
                 {participants.length} / {event.maxParticipants} participants
             </p>
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className={cn("h-full rounded-full transition-[width] duration-700", full ? "bg-destructive" : "bg-lime shadow-glow")}
+                     style={{ width: `${Math.min(100, (participants.length / event.maxParticipants) * 100)}%` }} />
+            </div>
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
         </div>
     );
 }
