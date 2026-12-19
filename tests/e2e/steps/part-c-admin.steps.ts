@@ -147,7 +147,8 @@ Then(/^I should see the admin message "([^"]*)"$/, async function (message: stri
 });
 
 async function studentState(username: string) {
-  const res = await api(`/users/${username}`);
+  // Only the owner or an admin can read the account status.
+  const res = await api(`/users/${username}`, { headers: asAdmin() });
   return (await res.json() as { suspended: boolean }).suspended;
 }
 
