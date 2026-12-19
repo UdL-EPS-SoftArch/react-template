@@ -72,6 +72,8 @@ Run the E2E tests with both services running. The backend creates its sample eve
 
 ## Deployment
 
+> **Hosted demo:** the online version does not currently work because the API is not running on Fly.io (we do not pay for hosting). To try the app, run `vibecheck-api` and this frontend locally as described above.
+
 - **Web (Vercel):** the `deploy-vercel` job in `.github/workflows/ci-cd.yml` deploys `main` after the build and E2E jobs pass.
 - **API (Fly.io):** `vibecheck-api`, profile `flyio`.
 
