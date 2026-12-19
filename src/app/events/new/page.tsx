@@ -25,7 +25,7 @@ export default function NewEventPage() {
                 Say what, where and when. Others can join as soon as you publish it.
             </PageHeader>
             {!user && (
-                <p className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
+                <p className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
                     You need to <Link href="/login" className="underline underline-offset-4">log in</Link> to create an event.
                 </p>
             )}

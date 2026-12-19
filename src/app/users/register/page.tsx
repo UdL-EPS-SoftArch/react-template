@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/app/components/ui-kit/passwordInput";
 import { Button } from "@/components/ui/button";
 import { User } from "@/types/user";
 import { UsersService } from "@/api/userApi";
@@ -79,7 +80,7 @@ export default function RegistrationPage() {
     };
 
     return (
-        <AuthLayout headline="Come for the event. Stay for the people.">
+        <AuthLayout headline="Get your name on the list.">
                     <Card className="w-full">
                         <CardHeader>
                             <CardTitle>
@@ -143,9 +144,8 @@ export default function RegistrationPage() {
 
                                 <div>
                                     <Label htmlFor="password">Password</Label>
-                                    <Input
+                                    <PasswordInput
                                         id="password"
-                                        type="password"
                                         autoComplete="new-password"
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", {

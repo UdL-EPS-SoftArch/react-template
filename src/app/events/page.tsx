@@ -106,7 +106,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                     subcategories={subcategories}
                     keyword={keyword}
                 />
-                <p role="alert" className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
+                <p role="alert" className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
                     That category is not available. Choose a category from the list and search again.
                 </p>
             </>
@@ -123,7 +123,7 @@ async function EventExplorer({ searchParams }: EventsPageProps) {
                     keyword={keyword}
                     selectedCategory={selectedCategory?.name ?? ""}
                 />
-                <p role="alert" className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
+                <p role="alert" className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
                     That subcategory is not available for the selected category. Choose a subcategory from the list and search again.
                 </p>
             </>

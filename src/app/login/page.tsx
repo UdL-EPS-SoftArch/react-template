@@ -8,6 +8,7 @@ import { deleteCookie } from "cookies-next";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/app/components/ui-kit/passwordInput";
 import { Button } from "@/components/ui/button";
 import { UsersService } from "@/api/userApi";
 import { isHalError } from "@/api/halClient";
@@ -53,7 +54,7 @@ export default function LoginPage() {
     };
 
     return (
-        <AuthLayout headline="Your next plan is waiting.">
+        <AuthLayout headline="The night saved you a spot.">
                     <Card className="w-full">
                         <CardHeader>
                             <CardTitle>
@@ -81,9 +82,8 @@ export default function LoginPage() {
 
                                 <div>
                                     <Label htmlFor="password">Password</Label>
-                                    <Input
+                                    <PasswordInput
                                         id="password"
-                                        type="password"
                                         autoComplete="current-password"
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", { required: "Password is required." })}

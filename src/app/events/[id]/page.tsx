@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EventActionService } from "@/api/eventActionApi";
 import { HalError, isHalError } from "@/api/halClient";
 import CommentForm from "@/app/components/events/CommentForm";
@@ -19,7 +19,7 @@ import type { Subcategory } from "@/types/subcategory";
 import { Button } from "@/components/ui/button";
 import { categoryTone, chipClass, DateStamp } from "@/app/components/ui-kit/eventVisuals";
 import { PageShell } from "@/app/components/ui-kit/shell";
-import { EmptyState, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
+import { EmptyState, Equalizer, ErrorNote, LoadingNote } from "@/app/components/ui-kit/states";
 import { cn } from "@/lib/utils";
 
 function eventErrorMessage(error: unknown): string {
@@ -51,6 +51,14 @@ function EventDetailContent({ id }: { id: string }) {
     const [commentsError, setCommentsError] = useState<string | null>(null);
     const [creatorResult, setCreatorResult] = useState<{ eventUri: string; username: string } | null>(null);
     const [creatorError, setCreatorError] = useState<{ eventUri: string; username: string } | null>(null);
+
+    const chatRef = useRef<HTMLDivElement>(null);
+
+    // Like any chat, keep the newest message in view.
+    useEffect(() => {
+        const chat = chatRef.current;
+        if (chat) chat.scrollTop = chat.scrollHeight;
+    }, [comments.length]);
 
     useEffect(() => {
         let current = true;
@@ -151,7 +159,7 @@ function EventDetailContent({ id }: { id: string }) {
     );
     const showCreatorError = !!user && creatorError?.eventUri === eventUri && creatorError.username === user.username;
 
-    const tone = subcategory ? categoryTone(subcategory.name) : "bg-secondary";
+    const tone = subcategory ? categoryTone(subcategory.name) : "tone-violet";
 
     return (
         <PageShell>
@@ -160,12 +168,12 @@ function EventDetailContent({ id }: { id: string }) {
             </Link>
 
             <div className="grid items-start gap-6 wrap-anywhere lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
-                <article className="surface overflow-hidden">
-                    <header className={cn("flex flex-col gap-4 border-b-2 border-ink p-6 sm:flex-row sm:items-start sm:p-8", tone)}>
+                <article className={cn(tone, "surface overflow-hidden")}>
+                    <header className="flex flex-col gap-5 border-t-4 border-t-(--tone) bg-[radial-gradient(130%_130%_at_0%_0%,color-mix(in_oklab,var(--tone)_28%,transparent),transparent_70%)] p-6 sm:flex-row sm:items-start sm:p-8">
                         <DateStamp dateTime={event.dateTime} />
                         <div className="grid min-w-0 gap-2">
-                            <h1 className="eyebrow font-sans">Event details</h1>
-                            <h2 className="text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">{event.title}</h2>
+                            <h1 className="eyebrow font-sans text-(--tone)">Event details</h1>
+                            <h2 className="text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">{event.title}</h2>
                         </div>
                     </header>
 
@@ -239,33 +247,45 @@ function EventDetailContent({ id }: { id: string }) {
                     </div>
                 </section>
 
-                <section aria-labelledby="event-comments" className="surface grid gap-5 p-6 sm:p-8">
-                    <h2 id="event-comments" className="text-2xl font-extrabold">Comments</h2>
-                    {commentsLoading ? (
-                        <LoadingNote>Loading comments...</LoadingNote>
-                    ) : commentsError ? (
-                        <ErrorNote>{commentsError}</ErrorNote>
-                    ) : comments.length === 0 ? (
-                        <EmptyState>No comments yet.</EmptyState>
-                    ) : (
-                        <ul className="grid gap-3">
-                            {comments.map((comment, index) => (
-                                <li key={comment.uri ?? `${comment.created ?? "comment"}-${index}`}>
-                                    <CommentItem
-                                        comment={comment}
-                                        onUpdated={updated => setComments(current =>
-                                            current.map(item => item.uri === updated.uri ? updated : item))}
-                                        onDeleted={commentUri => setComments(current =>
-                                            current.filter(item => item.uri !== commentUri))}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    <CommentForm
-                        eventUri={eventUri}
-                        onPosted={comment => setComments(current => [...current, comment])}
-                    />
+                <section aria-labelledby="event-comments" className="surface overflow-hidden">
+                    <header className="flex items-center justify-between gap-3 border-b border-line bg-violet/15 px-5 py-4">
+                        <div>
+                            <h2 id="event-comments" className="text-lg font-extrabold">Comments</h2>
+                            <p className="text-sm text-muted-foreground">The chat for people on this event</p>
+                        </div>
+                        <Equalizer />
+                    </header>
+                    <div ref={chatRef} className="max-h-[30rem] min-h-48 overflow-y-auto overscroll-contain p-4 sm:p-5">
+                        {commentsLoading ? (
+                            <LoadingNote>Loading comments...</LoadingNote>
+                        ) : commentsError ? (
+                            <ErrorNote>{commentsError}</ErrorNote>
+                        ) : comments.length === 0 ? (
+                            <EmptyState>No comments yet.</EmptyState>
+                        ) : (
+                            <ul className="grid gap-4">
+                                {[...comments]
+                                    .sort((a, b) => (a.created ?? "").localeCompare(b.created ?? ""))
+                                    .map((comment, index) => (
+                                        <li key={comment.uri ?? `${comment.created ?? "comment"}-${index}`} className="rise">
+                                            <CommentItem
+                                                comment={comment}
+                                                onUpdated={updated => setComments(current =>
+                                                    current.map(item => item.uri === updated.uri ? updated : item))}
+                                                onDeleted={commentUri => setComments(current =>
+                                                    current.filter(item => item.uri !== commentUri))}
+                                            />
+                                        </li>
+                                    ))}
+                            </ul>
+                        )}
+                    </div>
+                    <div className="border-t border-line bg-paper/50 p-4">
+                        <CommentForm
+                            eventUri={eventUri}
+                            onPosted={comment => setComments(current => [...current, comment])}
+                        />
+                    </div>
                 </section>
             </div>
         </PageShell>

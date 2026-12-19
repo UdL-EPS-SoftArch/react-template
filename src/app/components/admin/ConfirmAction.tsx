@@ -50,7 +50,7 @@ export default function ConfirmAction({ label, question, confirmLabel, destructi
                 </Button>
             ) : (
                 <div role="alertdialog" aria-labelledby={questionId}
-                     className="grid gap-3 wrap-anywhere rounded-lg border-2 border-ink bg-sun p-3 sm:p-4">
+                     className="grid gap-3 wrap-anywhere rounded-lg border-2 border-line bg-sun p-3 sm:p-4">
                     <p id={questionId} className="text-sm font-medium">{question}</p>
                     <div className="flex flex-wrap gap-2">
                         <Button type="button" variant={variant} className="min-h-11" disabled={busy || disabled}

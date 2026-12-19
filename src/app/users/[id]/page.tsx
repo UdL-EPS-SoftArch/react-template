@@ -63,7 +63,7 @@ export default function UserDetailPage() {
         <PageShell width="narrow">
             <div className="surface grid justify-items-start gap-4 p-6 wrap-anywhere sm:p-8">
                 <span aria-hidden="true"
-                      className="grid size-20 -rotate-3 place-items-center rounded-xl border-2 border-ink bg-bubblegum font-display text-4xl font-extrabold uppercase shadow-hard-sm">
+                      className="grid size-20 place-items-center rounded-full bg-violet font-display text-4xl font-extrabold uppercase shadow-glow-violet">
                     {user.username.charAt(0)}
                 </span>
                 <h1 className="text-4xl font-extrabold tracking-tight">{user.username}</h1>

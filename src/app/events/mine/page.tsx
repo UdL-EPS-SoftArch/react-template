@@ -32,11 +32,11 @@ export default async function MyEvents({ searchParams }: Props) {
                 <EmptyState><Link className="text-link" href="/login">Log in</Link> to see your events.</EmptyState>
             ) : (
                 <>
-                    <nav aria-label="My event lists" className="flex w-fit gap-1 rounded-full border-2 border-ink bg-card p-1">
+                    <nav aria-label="My event lists" className="flex w-fit gap-1 rounded-full border-2 border-line bg-card p-1">
                         {(["joined", "created"] as const).map(tab => (
                             <Link key={tab} href={tab === "joined" ? "/events/mine" : "/events/mine?view=created"}
                                   prefetch={false} aria-current={tab === view ? "page" : undefined}
-                                  className="inline-flex min-h-11 items-center rounded-full px-6 font-bold transition-colors hover:bg-lime aria-[current=page]:bg-ink aria-[current=page]:text-paper">
+                                  className="inline-flex min-h-11 items-center rounded-full px-6 font-bold transition-colors hover:bg-violet/30 aria-[current=page]:bg-lime aria-[current=page]:text-paper">
                                 {tab === "joined" ? "Joined" : "Created"}
                             </Link>
                         ))}

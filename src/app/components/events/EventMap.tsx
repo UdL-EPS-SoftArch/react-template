@@ -25,7 +25,7 @@ export default function EventMap({ address }: { address: string }) {
                 </a>
             </div>
             {visible && (
-                <iframe title="Event location" className="h-80 w-full rounded-xl border-2 border-ink"
+                <iframe title="Event location" className="h-80 w-full rounded-xl border-2 border-line"
                         referrerPolicy="no-referrer"
                         src={`https://www.google.com/maps?q=${destination}&output=embed`} />
             )}

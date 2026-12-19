@@ -30,7 +30,7 @@ export function EventPagination({ result, path, filters }: {
 
 export function EventList({ events }: { events: EventListEntry[] }) {
     return (
-        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="stagger grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {events.map(({ event, subcategoryName }) => {
                 const eventId = event.uri?.split("/").filter(Boolean).pop();
                 const dateTime = new Intl.DateTimeFormat("en-GB", {
@@ -45,26 +45,27 @@ export function EventList({ events }: { events: EventListEntry[] }) {
 
                 return (
                     <li key={event.uri ?? `${event.title}-${event.dateTime}`}
-                        className="group surface relative flex flex-col overflow-hidden transition-[translate,box-shadow] duration-200 wrap-anywhere focus-within:shadow-hard-lg hover:-translate-y-1 hover:shadow-hard-lg">
-                        <div className={cn("flex items-start justify-between gap-3 border-b-2 border-ink p-4", categoryTone(subcategoryName))}>
+                        className={cn(categoryTone(subcategoryName), "group surface spot flex flex-col overflow-hidden transition-[translate,border-color] duration-300 wrap-anywhere focus-within:border-(--tone) hover:-translate-y-1.5 hover:border-(--tone)")}>
+                        <span aria-hidden="true" className="h-1.5 bg-(--tone)" />
+                        <div className="flex items-start justify-between gap-3 p-4 pb-0">
                             <DateStamp dateTime={event.dateTime} />
                             <dl className="grid min-w-0 justify-items-end gap-2">
                                 <div>
                                     <dt className="sr-only">Subcategory</dt>
-                                    <dd className={cn(chipClass, "bg-card")}>{subcategoryName}</dd>
+                                    <dd className={chipClass}>{subcategoryName}</dd>
                                 </div>
                                 <div>
                                     <dt className="sr-only">Estimated cost</dt>
-                                    <dd className={cn(chipClass, "bg-ink text-paper")}>{estimatedCost}</dd>
+                                    <dd className="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-extrabold text-paper">{estimatedCost}</dd>
                                 </div>
                             </dl>
                         </div>
                         <div className="grid flex-1 content-start gap-2 p-5">
-                            <h2 className="text-2xl leading-tight font-extrabold">
+                            <h2 className="text-xl leading-snug font-extrabold">
                                 {eventId ? (
                                     // The link stretches over the whole card (the li is its positioned parent).
                                     <Link href={`/events/${encodeURIComponent(eventId)}`}
-                                          className="decoration-tangerine decoration-4 underline-offset-4 after:absolute after:inset-0 group-hover:underline">
+                                          className="transition-colors after:absolute after:inset-0 group-hover:text-(--tone)">
                                         {event.title}
                                     </Link>
                                 ) : (
@@ -99,11 +100,11 @@ export function EventListSkeleton() {
         <div aria-hidden="true" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map(index => (
                 <div key={index} className="surface h-80 animate-pulse overflow-hidden">
-                    <div className="h-28 border-b-2 border-ink bg-secondary" />
+                    <div className="h-28 bg-muted" />
                     <div className="grid gap-3 p-5">
-                        <div className="h-6 w-3/4 rounded bg-secondary" />
-                        <div className="h-4 rounded bg-secondary" />
-                        <div className="h-4 w-2/3 rounded bg-secondary" />
+                        <div className="h-6 w-3/4 rounded bg-muted" />
+                        <div className="h-4 rounded bg-muted" />
+                        <div className="h-4 w-2/3 rounded bg-muted" />
                     </div>
                 </div>
             ))}

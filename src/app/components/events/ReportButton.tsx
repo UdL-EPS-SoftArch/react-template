@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
+import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EventActionService } from "@/api/eventActionApi";
 import { HalError, isHalError } from "@/api/halClient";
@@ -33,6 +34,8 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
     const [error, setError] = useState<string | null>(null);
 
     if (!user) {
+        // In the chat, a login prompt under every message would drown the conversation.
+        if (targetKind === "comment") return null;
         return (
             <p className="text-sm text-muted-foreground">
                 <Link href="/login" className="text-link">Log in</Link>
@@ -71,7 +74,16 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
 
     return (
         <div className="grid gap-2">
-            {!confirming ? (
+            {!confirming && targetKind === "comment" ? (
+                <button type="button" aria-label="Report comment" title="Report"
+                        className="grid size-9 place-items-center rounded-full text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive"
+                        onClick={() => {
+                            setError(null);
+                            setConfirming(true);
+                        }}>
+                    <Flag aria-hidden="true" className="size-3.5" />
+                </button>
+            ) : !confirming ? (
                 <Button
                     type="button"
                     variant="outline"
@@ -87,7 +99,7 @@ export default function ReportButton({ targetKind, targetUri }: Props) {
                 <div
                     role="alertdialog"
                     aria-labelledby={`${dialogId}-title`}
-                    className="grid gap-3 rounded-lg border-2 border-ink bg-sun p-4"
+                    className="grid gap-3 rounded-2xl border border-input bg-sun p-3"
                 >
                     <p id={`${dialogId}-title`} className="text-sm">
                         Submit a report for this {targetKind}?

@@ -49,7 +49,7 @@ export default function AdminPage() {
             <PageHeader eyebrow="Moderation" title="Admin" />
             {access.state === "loading" && <LoadingNote>Checking your account…</LoadingNote>}
             {access.state === "loggedOut" && (
-                <p role="alert" className="rounded-lg border-2 border-ink bg-sun px-4 py-3 font-semibold">
+                <p role="alert" className="rounded-lg border-2 border-line bg-sun px-4 py-3 font-semibold">
                     <Link href="/login" className="underline underline-offset-4">Log in</Link> with
                     an admin account to see this page.
                 </p>

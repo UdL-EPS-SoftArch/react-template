@@ -40,13 +40,13 @@ export default function Loginbar() {
         return () => {
             mounted = false;
         };
-    }, []);
+    }, [setUser]);
 
     if (user) {
         return (
             <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                    <Avatar aria-hidden="true" className="hidden size-9 items-center justify-center rounded-full border-2 border-ink bg-bubblegum sm:flex">
+                    <Avatar aria-hidden="true" className="hidden size-9 items-center justify-center rounded-full bg-violet sm:flex">
                         <FontAwesomeIcon icon={faUser} className="h-4 w-4"/>
                     </Avatar>
                     <Link href={`/users/${user.username}`}

@@ -6,6 +6,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/app/components/ui-kit/passwordInput";
 import { Button } from "@/components/ui/button";
 import { ProfileUpdate, UsersService } from "@/api/userApi";
 import { detailProperties, isHalError } from "@/api/halClient";
@@ -131,7 +132,7 @@ export default function ProfilePage() {
                     <Card className="w-full">
                         <CardHeader className="justify-items-start">
                             <span aria-hidden="true"
-                                  className="grid size-16 -rotate-3 place-items-center rounded-xl border-2 border-ink bg-bubblegum font-display text-3xl font-extrabold uppercase shadow-hard-sm">
+                                  className="grid size-16 place-items-center rounded-full bg-violet font-display text-3xl font-extrabold uppercase shadow-glow-violet">
                                 {user.username.charAt(0)}
                             </span>
                             <CardTitle>
@@ -144,7 +145,7 @@ export default function ProfilePage() {
                                     <ErrorNote>{formError}</ErrorNote>
                                 )}
                                 {saved && (
-                                    <p role="status" className="rounded-lg border-2 border-ink bg-mint px-3 py-2 text-sm font-bold">Profile saved.</p>
+                                    <p role="status" className="rounded-lg border-2 border-line bg-mint px-3 py-2 text-sm font-bold">Profile saved.</p>
                                 )}
 
                                 <div>
@@ -196,9 +197,8 @@ export default function ProfilePage() {
 
                                 <div>
                                     <Label htmlFor="password">New password</Label>
-                                    <Input
+                                    <PasswordInput
                                         id="password"
-                                        type="password"
                                         autoComplete="new-password"
                                         aria-invalid={errors.password ? true : undefined}
                                         {...register("password", {

@@ -99,7 +99,7 @@ function ReportItem({ report, onRemove, onDismiss }: ItemProps) {
 
     return (
         <li aria-label={`Reported ${kind}: ${name}`}
-            className="grid gap-2 wrap-anywhere rounded-lg border-2 border-ink bg-paper p-3 sm:p-4">
+            className="grid gap-2 wrap-anywhere rounded-lg border-2 border-line bg-paper p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium uppercase text-muted-foreground">Reported {kind}</p>
                 <StatusBadge tone="warning">Pending review</StatusBadge>

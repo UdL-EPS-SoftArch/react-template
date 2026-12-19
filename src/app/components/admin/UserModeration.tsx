@@ -111,7 +111,7 @@ function UserItem({ user, onSetSuspended }: ItemProps) {
     const { username, admin, suspended } = user;
     return (
         <li aria-label={`User ${username}`}
-            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border-2 border-ink bg-paper p-3 sm:p-4">
+            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border-2 border-line bg-paper p-3 sm:p-4">
             <div className="grid gap-1">
                 <p className="break-all font-medium">{username}</p>
                 <div className="flex flex-wrap gap-2">

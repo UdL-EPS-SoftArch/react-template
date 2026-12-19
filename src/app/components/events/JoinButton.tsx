@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EventActionService } from "@/api/eventActionApi";
 import { isHalError } from "@/api/halClient";
 import { clientAuthProvider } from "@/lib/authProvider";
@@ -87,8 +88,8 @@ export default function JoinButton({ event, user, onChanged }: Props) {
             <p className="text-sm font-bold">
                 {participants.length} / {event.maxParticipants} participants
             </p>
-            <div aria-hidden="true" className="h-3 overflow-hidden rounded-full border-2 border-ink bg-card">
-                <div className={full ? "h-full bg-tangerine" : "h-full bg-lime"}
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className={cn("h-full rounded-full transition-[width] duration-700", full ? "bg-destructive" : "bg-lime shadow-glow")}
                      style={{ width: `${Math.min(100, (participants.length / event.maxParticipants) * 100)}%` }} />
             </div>
             {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
