@@ -9,6 +9,7 @@ import CommentForm from "@/app/components/events/CommentForm";
 import CommentItem from "@/app/components/events/CommentItem";
 import DeleteEventButton from "@/app/components/events/DeleteEventButton";
 import JoinButton from "@/app/components/events/JoinButton";
+import EventMap from "@/app/components/events/EventMap";
 import ReportButton from "@/app/components/events/ReportButton";
 import { useAuth } from "@/app/components/authentication";
 import { clientAuthProvider } from "@/lib/authProvider";
@@ -193,6 +194,7 @@ function EventDetailContent({ id }: { id: string }) {
                             </div>
                         )}
                     </dl>
+                    <EventMap key={event.address} address={event.address} />
                 </article>
 
                 <section aria-labelledby="event-interactions" className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">

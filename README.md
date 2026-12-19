@@ -31,7 +31,7 @@ mvn spring-boot:run
 
 The API runs at `http://127.0.0.1:8080`. The local demo account is `demo` / `password`.
 
-By default, the backend uses a file-backed H2 database at `data/vibecheck.mv.db`. It creates the demo user, categories, and three sample events on first startup. Events created or edited afterward persist across backend restarts, so no manual event-seeding command is needed. The test profile uses a separate in-memory database.
+By default, the backend uses a file-backed H2 database at `data/vibecheck.mv.db`. It creates the demo user, categories, and ten sample events on first startup. Events created or edited afterward persist across backend restarts, so no manual event-seeding command is needed. The test profile uses a separate in-memory database.
 
 ### Start the frontend
 
@@ -49,6 +49,12 @@ npx next dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). If the backend is hosted at another URL, configure `API_BASE_URL` or `NEXT_PUBLIC_API_BASE_URL` in `.env.local`.
+
+## Exploring events
+
+Browse ten events per page at `/events`. Previous and Next preserve the search and filters. On the detail page, **Show map** loads a Google Maps view of the event address on demand. **Get directions** opens the destination in a new tab. Addresses are supplied by event creators and may be ambiguous.
+
+Sign in and open **My Events** at `/events/mine` to see **Joined** and **Created**. The Joined list uses the existing authenticated participant links in batches because the participant search endpoint currently returns HTTP 500. The number of requests grows with the event count.
 
 ## Running E2E BDD Tests
 
@@ -98,5 +104,7 @@ For complete stage-by-stage instructions and command workflows, see **[AI_DEVELO
 - **`skills/sdd-bdd-verifier/SKILL.md`**: Run `npm run test:e2e:ci` and `npm run build` and diagnose test failures.
 
 ## AI Use Declaration
+
+OpenAI Codex assisted with Part A pagination, the event location map, My Events and related Playwright scenarios and checks.
 
 GitHub Copilot (Copilot SDK in VS Code) was used to inspect repository conventions, assist with the Part A event list and detail pages, search and category filtering, the homepage entry point, E2E scenarios, and setup documentation. It also helped run and diagnose lint, TypeScript, and E2E checks. The student is responsible for reviewing the changes and confirming their correctness before submission. The team, not the AI, will decide what to do with backend PR #11.
