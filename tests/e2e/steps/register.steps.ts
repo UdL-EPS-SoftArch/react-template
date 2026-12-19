@@ -11,13 +11,32 @@ function newUsername(): string {
   return lastUsername;
 }
 
-async function submitRegistration(page: Page, username: string, password: string, email?: string) {
+async function submitRegistration(page: Page, username: string, password: string, email?: string, withOrigin = true) {
   await page.fill('#username', username);
   await page.fill('#fullName', 'E2E Test User');
   await page.fill('#email', email ?? `${username}@example.com`);
   await page.fill('#password', password);
+  if (withOrigin) {
+    await page.fill('#originCountry', 'Spain');
+    await page.fill('#homeCity', 'Lleida');
+  }
   await page.click('button[type="submit"]');
 }
+
+When('I submit registration without an origin', async function () {
+  await submitRegistration(this.page, newUsername(), 'password123', undefined, false);
+});
+
+Then('I see the origin error {string}', async function (message: string) {
+  await expect(this.page.getByText(message, { exact: true })).toBeVisible();
+});
+
+When('I sign in with the new registration', async function () {
+  await this.page.fill('#username', lastUsername);
+  await this.page.fill('#password', 'password123');
+  await this.page.click('button[type="submit"]');
+  await expect(this.page.getByRole('button', { name: 'Logout' })).toBeVisible();
+});
 
 Given('I open the registration page', async function () {
   await this.page.goto('http://localhost:3000/users/register');

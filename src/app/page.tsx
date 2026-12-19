@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import CommunitySection from "@/app/components/community/CommunitySection";
 import { ArrowUpRight, Dumbbell, BookOpen, PartyPopper, Plane } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Equalizer } from "@/app/components/ui-kit/states";
@@ -82,6 +84,10 @@ export default function Home() {
                         ))}
                     </ul>
                 </section>
+
+                <Suspense fallback={<p role="status">Loading the community map…</p>}>
+                    <CommunitySection />
+                </Suspense>
 
                 <ol className="grid gap-8 md:grid-cols-3">
                     {STEPS.map(({ title, text }, index) => (

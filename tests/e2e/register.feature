@@ -1,4 +1,18 @@
 Feature: User registration
+  Scenario: Registration requires a country and home city
+    Given I open the registration page
+    When I submit registration without an origin
+    Then I see the origin error "Choose a country from the list."
+    And I see the origin error "Enter your home city."
+
+  Scenario: A student's origin stays private by default
+    Given I open the registration page
+    When I register a new user with password "password123"
+    Then I should be on the login page
+    When I sign in with the new registration
+    And I open my profile
+    Then my private origin is "Spain" and "Lleida"
+
   Scenario: A new user registers and is sent to the login page
     Given I open the registration page
     When I register a new user with password "password123"

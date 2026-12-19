@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { FormProvider, useForm, SubmitHandler } from "react-hook-form";
+import { CommunityOriginFields } from "@/app/components/CommunityOriginFields";
+import { originDefaults, originPayload, type OriginFields } from "@/lib/communityOrigin";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,13 +42,16 @@ export default function ProfilePage() {
     const [formError, setFormError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
 
+    const form = useForm<FormValues & OriginFields>({
+        defaultValues: { fullName: "", email: "", password: "", ...originDefaults() },
+    });
     const {
         register,
         handleSubmit,
         reset,
         setError,
         formState: { errors, isSubmitting },
-    } = useForm<FormValues>({ defaultValues: { fullName: "", email: "", password: "" } });
+    } = form;
 
     useEffect(() => {
         let mounted = true;
@@ -56,7 +61,7 @@ export default function ProfilePage() {
                 if (!mounted) return;
                 setCurrentUser(current);
                 if (current) {
-                    reset({ fullName: current.fullName ?? "", email: current.email ?? "", password: "" });
+                    reset({ fullName: current.fullName ?? "", email: current.email ?? "", password: "", ...originDefaults(current) });
                 }
             } catch {
                 if (mounted) setLoadError("Could not load your profile. Try again.");
@@ -70,13 +75,17 @@ export default function ProfilePage() {
         };
     }, [reset]);
 
-    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    const onSubmit: SubmitHandler<FormValues & OriginFields> = async (data) => {
         if (!user) return;
         setFormError(null);
         setSaved(false);
 
         // The password is sent only when the user typed a new one; an empty field keeps the current password.
         const changes: ProfileUpdate = { fullName: data.fullName, email: data.email };
+        if (form.getFieldState("originCountry").isDirty || form.getFieldState("homeCity").isDirty ||
+            form.getFieldState("showOnCommunityMap").isDirty) {
+            Object.assign(changes, originPayload(data));
+        }
         if (data.password) changes.password = data.password;
 
         try {
@@ -85,7 +94,7 @@ export default function ProfilePage() {
             if (data.password) setSessionCookie(user.username, data.password);
             setCurrentUser(updated);
             setUser(updated);
-            reset({ fullName: updated.fullName ?? "", email: updated.email ?? "", password: "" });
+            reset({ fullName: updated.fullName ?? "", email: updated.email ?? "", password: "", ...originDefaults(updated) });
             setSaved(true);
         } catch (err) {
             if (isHalError(err, 409)) {
@@ -213,6 +222,9 @@ export default function ProfilePage() {
                                     )}
                                 </div>
 
+                                <FormProvider {...form}>
+                                    <CommunityOriginFields />
+                                </FormProvider>
                                 <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
                                     {isSubmitting ? "Saving..." : "Save changes"}
                                 </Button>

@@ -1,0 +1,147 @@
+.panel {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    border: 1px solid #673997;
+    background: radial-gradient(ellipse at 50% 35%, #391563 0%, #1a0b35 46%, #10091f 85%);
+    box-shadow: inset 0 0 60px #7f39ef12, 0 15px 70px -35px #8b00e67a;
+}
+.toolbar, .footer, .controls, .legend, .legend span, .picker {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+.toolbar, .footer {
+    justify-content: space-between;
+    padding: 1rem 1.4rem;
+    font-size: .875rem;
+}
+.picker {
+    color: var(--primary);
+    padding-left: .85rem;
+    max-width: 55%;
+    min-width: 0;
+    border: 1px solid #654983;
+    background: #100920cc;
+    border-radius: 2rem;
+}
+.picker svg { flex-shrink: 0; }
+.picker select {
+    min-width: 0;
+    color: #faf5ff;
+    cursor: pointer;
+    font-weight: 700;
+    max-width: 15rem;
+    height: 42px;
+    margin-right: .8rem;
+    text-overflow: ellipsis;
+}
+.picker option { background: #160e26; }
+.controls button {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    background: #211539;
+    border: 1px solid #644684;
+    cursor: pointer;
+}
+.controls svg { width: 17px; }
+.controls button:disabled { opacity: .4; cursor: default; }
+.controls button:enabled:hover, .controls button:focus-visible { color: var(--primary); border-color: currentColor; }
+.viewport {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1200 / 560;
+    margin: 0 2%;
+    user-select: none;
+    background-image: linear-gradient(#bd96ff0d 1px, transparent 1px), linear-gradient(90deg, #bd96ff0d 1px, transparent 1px);
+    background-size: 8.33333% 17.85714%;
+}
+.plane {
+    position: absolute;
+    background: url("/community-world.svg") center / 100% 100% no-repeat;
+    transition: left .42s ease, top .42s ease, width .42s ease, height .42s ease;
+}
+.viewport:active .plane { transition: none; }
+.lines {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    fill: none;
+    stroke: #e4ffa390;
+    stroke-width: 1.25;
+    pointer-events: none;
+}
+.trail {
+    stroke: #edffb2;
+    stroke-dasharray: 9 91;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    animation: travel 3.9s linear infinite;
+}
+@keyframes travel { to { stroke-dashoffset: -100; } }
+.pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    color: #d3ff44;
+    border-radius: 100%;
+}
+.pin span {
+    background: currentColor;
+    border: 2px solid #170e28;
+    border-radius: 100%;
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 10px currentColor;
+}
+.pin[data-hub=true] { color: #ff83df; z-index: 1; }
+.pin[data-hub=true] span { width: 16px; height: 16px; }
+.pin[data-active=true], .pin:hover { z-index: 2; }
+.pin[data-active=true] span, .pin:hover span { outline: 2px solid white; }
+.pin::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    animation: wave 2.7s ease-out infinite;
+    pointer-events: none;
+}
+@keyframes wave { from { transform: scale(.6); } to { transform: scale(2.5); opacity: 0; } }
+.pin strong {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    background: #10091f;
+    padding: .2rem .65rem;
+    border-radius: 1rem;
+    border: 1px solid currentColor;
+    font-size: .8rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.panel[data-paused=true] .trail, .panel[data-paused=true] .pin::before { animation-play-state: paused; }
+.footer { flex-wrap: wrap; border-top: 1px solid #ffffff15; color: #cfc0e2; }
+.legend { gap: 1.3rem; font-weight: 700; }
+.legend span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #ff83df; }
+.legend span + span::before { background: #d3ff44; }
+@media (max-width: 600px) {
+    .toolbar, .footer { padding: .85rem; font-size: .8rem; }
+    .controls { gap: .23rem; }
+    .controls button { width: 35px; height: 38px; }
+    .picker { padding-left: .5rem; gap: .25rem; }
+    .picker select { height: 36px; margin-right: .35rem; }
+    .pin span { width: 9px; height: 9px; border-width: 1px; }
+    .pin[data-hub=true] span { width: 12px; height: 12px; }
+    .pin strong { font-size: .65rem; bottom: 92%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .controls .motion, .pin::before, .trail { display: none; }
+    .plane { transition: none; }
+}

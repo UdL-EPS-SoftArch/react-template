@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* TalkJS Twemoji Country Flags, see /fonts/TwemojiCountryFlags-LICENSE.md */
+@font-face {
+  font-family: "Community Flags";
+  src: url("/fonts/TwemojiCountryFlags.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF;
+}
+
+.community-flag {
+  font-family: "Community Flags", var(--font-sans), sans-serif;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*

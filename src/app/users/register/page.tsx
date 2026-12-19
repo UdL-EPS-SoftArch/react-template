@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { FormProvider, useForm, SubmitHandler } from "react-hook-form";
+import { CommunityOriginFields } from "@/app/components/CommunityOriginFields";
+import { originDefaults, originPayload, type OriginFields } from "@/lib/communityOrigin";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,14 +46,15 @@ export default function RegistrationPage() {
     const service = new UsersService(clientAuthProvider());
     const [formError, setFormError] = useState<string | null>(null);
 
+    const form = useForm<FormValues & OriginFields>({ defaultValues: originDefaults() });
     const {
         register,
         handleSubmit,
         setError,
         formState: { errors, isSubmitting },
-    } = useForm<FormValues>();
+    } = form;
 
-    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    const onSubmit: SubmitHandler<FormValues & OriginFields> = async (data) => {
         setFormError(null);
         try {
             await service.createUser({
@@ -59,6 +62,7 @@ export default function RegistrationPage() {
                 fullName: data.fullName,
                 email: data.email,
                 password: data.password,
+                ...originPayload(data),
             } as User);
             router.push("/login");
         } catch (err) {
@@ -159,6 +163,9 @@ export default function RegistrationPage() {
                                     )}
                                 </div>
 
+                                <FormProvider {...form}>
+                                    <CommunityOriginFields required />
+                                </FormProvider>
                                 <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
                                     {isSubmitting ? "Creating account..." : "Create account"}
                                 </Button>

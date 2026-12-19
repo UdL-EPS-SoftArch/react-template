@@ -1,9 +1,9 @@
 import { getHal, mergeHal, mergeHalArray, patchHal, postHal } from "./halClient";
 import type { AuthProvider } from "@/lib/authProvider";
-import { User } from "@/types/user";
+import type { CommunityOrigin, User } from "@/types/user";
 
 /** Fields a user may change on their own profile. The username is immutable. */
-export interface ProfileUpdate {
+export interface ProfileUpdate extends CommunityOrigin {
     fullName?: string;
     email?: string;
     /** Plain-text new password; omit it to keep the current one. */

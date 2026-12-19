@@ -194,6 +194,8 @@ When('I register and sign in as another user', async function (this: Interaction
   await this.page.goto(`${WEB}/users/register`);
   await this.page.fill('#username', username);
   await this.page.fill('#fullName', 'Event Interaction E2E User');
+  await this.page.fill('#originCountry', 'Spain');
+  await this.page.fill('#homeCity', 'Lleida');
   await this.page.fill('#email', `${username}@example.com`);
   await this.page.fill('#password', password);
   await this.page.click('button[type="submit"]');

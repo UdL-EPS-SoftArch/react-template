@@ -4,7 +4,13 @@ export interface AuthorityEntity {
     authority: string;
 }
 
-export interface UserEntity {
+export interface CommunityOrigin {
+    originCountry?: string | null;
+    homeCity?: string | null;
+    showOnCommunityMap?: boolean | null;
+}
+
+export interface UserEntity extends CommunityOrigin {
     uri?: string;
     username: string;
     email?: string;

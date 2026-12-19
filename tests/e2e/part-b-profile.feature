@@ -1,4 +1,20 @@
 Feature: User profile
+  Scenario: A student adds an origin and later stops sharing it
+    Given I have a registered user with password "password123"
+    And I am logged in as that user
+    When I open my profile
+    And I set my country to "Bosnia & Herzegovina" and my home city to "Sarajevo"
+    And I turn on community map sharing
+    And I save my profile
+    Then I should see the status "Profile saved."
+    When I open my profile
+    Then community map sharing is enabled
+    When I turn off community map sharing
+    And I save my profile
+    Then I should see the status "Profile saved."
+    When I open my profile
+    Then my private origin is "Bosnia & Herzegovina" and "Sarajevo"
+
   Scenario: A user changes their full name and email
     Given I have a registered user with password "password123"
     And I am logged in as that user
